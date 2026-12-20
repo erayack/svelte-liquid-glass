@@ -68,7 +68,7 @@ export function buildMap(width, height, radius, ior, thickness) {
           continue
         }
       }
-      const mid = (lo + hi) / 2, step = (hi - lo) / Math.sqrt(12)
+      const mid = (lo + hi) / 2, step = (nx && ny ? Math.hypot(nx * width / w, ny * height / h) : hi - lo) / Math.sqrt(12)
       const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
       const shift = lo === 0
         ? a * trace(hi * a * a) + b * trace(hi * b * b)
