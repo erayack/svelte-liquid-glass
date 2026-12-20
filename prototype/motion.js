@@ -10,19 +10,20 @@ export function motion(options = {}) {
     let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
-      const dt = (now - last) / 1000
+      // Time in spring units (32 rad/s); velocity in px per unit.
+      const dt = (now - last) * 0.032
       last = now
       // Exact critically damped spring over a constant-target interval.
       const offset = y - target
-      const drift = (velocity + 32 * offset) * dt
-      const decay = Math.exp(-32 * dt)
+      const drift = (velocity + offset) * dt
+      const decay = Math.exp(-dt)
       y = target + (offset + drift) * decay
-      velocity = (velocity - 32 * drift) * decay
+      velocity = (velocity - drift) * decay
     }
 
     function tick(now) {
       advance(Math.max(last, now))
-      if (Math.abs(target - y) + Math.abs(velocity) / 32 < 0.00001) {
+      if (Math.abs(target - y) + Math.abs(velocity) < 0.00001) {
         y = target
         velocity = 0
         frame = null
