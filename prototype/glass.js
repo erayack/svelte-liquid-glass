@@ -37,19 +37,19 @@ function acquire(node, width, height, radius, ior, thickness) {
     )
     container.append(filter)
     ;(root.body ?? root).append(container)
-    entry = { id, container, refs: 0 }
+    entry = {
+      id, refs: 0,
+      release() {
+        if (!--this.refs) {
+          container.remove()
+          pool.delete(key)
+        }
+      }
+    }
     pool.set(key, entry)
   }
   entry.refs++
-  return {
-    id: entry.id,
-    release() {
-      if (--entry.refs === 0) {
-        entry.container.remove()
-        pool.delete(key)
-      }
-    }
-  }
+  return entry
 }
 
 /** @returns {import('svelte/attachments').Attachment<HTMLElement>} */
