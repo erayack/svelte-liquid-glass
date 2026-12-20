@@ -78,10 +78,12 @@ export function buildMap(width, height, radius, ior, thickness) {
           continue
         }
       }
-      const mid = (lo + hi) / 2, step = (nx && ny ? Math.hypot(nx * tw, ny * th) : hi - lo) / Math.sqrt(12)
-      const shift = lo === 0
-        ? a * trace(hi * a * a) + b * trace(hi * b * b)
-        : (trace(mid - step) + trace(mid + step)) / 2
+      const end = nx && ny ? hi : Math.min(hi, rim)
+      const mid = (lo + end) / 2
+      const step = (nx && ny ? Math.hypot(nx * tw, ny * th) : end - lo) / Math.sqrt(12)
+      const shift = (end - lo) / (hi - lo) * (lo === 0
+        ? a * trace(end * a * a) + b * trace(end * b * b)
+        : (trace(mid - step) + trace(mid + step)) / 2)
       pixels[i] = (nx && ny ? 127.5 : 128) - Math.sign(px) * nx * shift
       pixels[i + 1] = (nx && ny ? 127.5 : 128) - Math.sign(py) * ny * shift
     }
