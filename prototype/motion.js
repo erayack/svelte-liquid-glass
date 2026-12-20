@@ -1,4 +1,8 @@
-/** @returns {import('svelte/attachments').Attachment<HTMLElement>} */
+/**
+ * Hover lift and press depth in CSS pixels. Owns translate while displaced.
+ * @param {{lift?: number, press?: number}} options
+ * @returns {import('svelte/attachments').Attachment<HTMLElement>}
+ */
 export function motion(options = {}) {
   const { lift = 6, press = 2 } = options
   if (![lift, press].every(n => Number.isFinite(n) && n >= 0 && n <= 1e4)) {
@@ -9,7 +13,9 @@ export function motion(options = {}) {
     if ((!lift && !press) || !('translate' in style)) return
     const win = node.ownerDocument.defaultView
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
+    let y = 0, velocity = 0, target = 0, last, frame = null
     let restore, x, top, z
+
     function render() {
       if (!y) {
         restore?.()
@@ -26,7 +32,6 @@ export function motion(options = {}) {
       style.setProperty('translate', x === 'none' ? `0px ${y}px` :
         `${x} calc(${top} + ${y}px) ${z}`, 'important')
     }
-    let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
       if (now <= last) return
@@ -54,10 +59,13 @@ export function motion(options = {}) {
     function change(event) {
       if (event.isPrimary === false) return
       if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
-      const next = event.pointerType === 'touch' && event.type !== 'pointerdown' ? 0 : targets[event.type]
+      const touch = event.pointerType === 'touch' && event.type !== 'pointerdown'
+      const next = touch ? 0 : targets[event.type] ?? 0
       if (next === target) return
       const now = event.timeStamp
       if (frame !== null) advance(now)
+      if (!target) win.addEventListener('blur', change)
+      if (!next) win.removeEventListener('blur', change)
       target = next
       if (target === y && velocity === 0) {
         stop()
@@ -73,20 +81,16 @@ export function motion(options = {}) {
       render()
     }
 
-    function reset() {
+    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0 }
+    function disable() {
       y = velocity = target = 0
       stop()
-    }
-
-    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0, blur: 0 }
-    const source = type => type === 'blur' ? win : node
-    function disable() {
-      reset()
-      for (const type in targets) source(type).removeEventListener(type, change)
+      win.removeEventListener('blur', change)
+      for (const type in targets) node.removeEventListener(type, change)
     }
     function sync() {
       if (media.matches) return disable()
-      for (const type in targets) source(type).addEventListener(type, change)
+      for (const type in targets) node.addEventListener(type, change)
     }
     sync()
     media.addEventListener('change', sync)
