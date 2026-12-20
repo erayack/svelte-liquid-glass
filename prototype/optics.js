@@ -11,7 +11,7 @@ export function buildMap(width, height, radius, ior, thickness) {
   // endpoints bound their product; also cap travel on small surfaces.
   let range = 0
   const slices = 128
-  for (let j = 0; j < slices && ior > 1; j++) {
+  for (let j = 0; j < slices && ior > 1 && rim > 0; j++) {
     const cosine = j / slices
     const z = thickness - rim + rim * (j + 1) / slices
     range = Math.max(range, z * slope(Math.sqrt(1 - cosine * cosine), cosine))
@@ -40,17 +40,21 @@ export function buildMap(width, height, radius, ior, thickness) {
     for (let x = 0; x < w; x++) {
       const px = (x + 0.5) * width / w - width / 2
       const dx = Math.abs(px) - width / 2 + r
-      const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
-      const depth = r - corner - Math.min(Math.max(dx, dy), 0)
       const i = 4 * (y * w + x)
       pixels[i] = pixels[i + 1] = 128
       pixels[i + 3] = 255
+      if (!limit || Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) continue
+      const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
+      const depth = r - corner - Math.min(Math.max(dx, dy), 0)
       if (depth >= rim + reach || depth < -reach) continue
       const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
       const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
       const span = 0.5 * (nx * tw + ny * th)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0 || lo >= rim) continue
+      // Partial coverage: clip three strips against the arc along the
+      // dominant normal axis. Squared distance from the edge resolves
+      // the vertical tangent; t * size is proportional to the Jacobian.
       if (depth < span && dx > 0 && dy > 0) {
         let u = 0, v = 0, hits = 0
         const swap = dx < dy
@@ -80,6 +84,10 @@ export function buildMap(width, height, radius, ior, thickness) {
           continue
         }
       }
+      // Else integrate along the normal with two Gauss nodes. Match
+      // projected box variance on diagonals and clip straight faces
+      // to the fillet. Only diagonal rays use the exact SVG midpoint:
+      // preserve neutral byte 128 and mirrored axial offsets.
       const end = nx && ny ? hi : Math.min(hi, rim)
       const mid = (lo + end) / 2
       const step = (nx && ny ? Math.hypot(nx * tw, ny * th) : end - lo) / Math.sqrt(12)
