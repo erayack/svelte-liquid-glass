@@ -54,8 +54,8 @@ export function buildMap(width, height, radius, ior, thickness) {
       const dx = r - (x + 0.5) * tw
       const i = 4 * (y * w + x)
       // A side-wall normal persists down its column to the midline.
-      if (horizontal[x] !== undefined) {
-        paint(i, x, y, horizontal[x], 0, 128)
+      if (horizontal[x] !== undefined || verticalShift !== undefined) {
+        paint(i, x, y, horizontal[x] ?? 0, verticalShift ?? 0, 128)
         continue
       }
       // The remaining half-row only gets farther from the rim.
@@ -69,10 +69,6 @@ export function buildMap(width, height, radius, ior, thickness) {
       const span = 0.5 * (nx * tw + ny * th)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0 || lo >= rim) continue
-      if (!nx && verticalShift !== undefined) {
-        paint(i, x, y, 0, verticalShift, 128)
-        continue
-      }
       // Partial coverage: clip three strips against the arc along the
       // dominant normal axis. Squared distance from the edge resolves
       // the vertical tangent; t * size is proportional to the Jacobian.
@@ -114,9 +110,11 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
-      if (!ny) horizontal[x] = 2 * x + 1 === w ? 0 : shift
-      if (!nx) verticalShift = 2 * y + 1 === h ? 0 : shift
-      paint(i, x, y, 2 * x + 1 === w ? 0 : nx * shift, 2 * y + 1 === h ? 0 : ny * shift, nx && ny ? 127.5 : 128)
+      const red = 2 * x + 1 === w ? 0 : nx * shift
+      const green = 2 * y + 1 === h ? 0 : ny * shift
+      if (!ny) horizontal[x] = red
+      if (!nx) verticalShift = green
+      paint(i, x, y, red, green, nx && ny ? 127.5 : 128)
     }
   }
   return { w, h, pixels, scale: 2 * limit }
