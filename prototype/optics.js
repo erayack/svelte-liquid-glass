@@ -20,7 +20,7 @@ export function buildMap(width, height, radius, ior, thickness) {
     const sine = 1 - depth / rim
     const bend = Math.asin(sine) - Math.asin(sine / ior)
     const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
-    return 127 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
+    return 127.5 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
   }
   for (let y = 0; y < h; y++) {
     const py = (y + 0.5) * height / h - height / 2
