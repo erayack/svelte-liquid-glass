@@ -53,13 +53,13 @@ export function buildMap(width, height, radius, ior, thickness) {
           const size = Math.min(W, Math.sqrt(r * r - sy * sy) - left)
           if (size <= 0) continue
           for (const t of [0.5 - 1 / Math.sqrt(12), 0.5 + 1 / Math.sqrt(12)]) {
-            const sx = Math.max(0, left + size * t)
+            const sx = Math.max(0, left + size * (1 - t * t))
             const length = Math.sqrt(sx * sx + sy * sy)
             if (!length) continue
-            const weight = size * trace(Math.max(0, r - length)) / length
+            const weight = t * size * trace(Math.max(0, r - length)) / length
             u += (swap ? sy : sx) * weight
             v += (swap ? sx : sy) * weight
-            hits += size
+            hits += t * size
           }
         }
         if (hits) {
