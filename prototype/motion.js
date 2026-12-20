@@ -1,5 +1,11 @@
 /**
  * Hover lift and press depth in CSS pixels. Owns translate while displaced.
+ * For controls, keep the hit box fixed and mark a non-interactive block child:
+ * <button {@attach motion()}>
+ *   <span data-motion-surface style="display:block;pointer-events:none" {@attach glass()}>Go</span>
+ * </button>
+ * Without a surface the host moves, limiting travel near its vertical edges.
+ * Use the fixed host for transformed, clipped or non-rectangular hit regions.
  * @param {{lift?: number, press?: number}} options
  * @returns {import('svelte/attachments').Attachment<HTMLElement>}
  */
@@ -9,14 +15,16 @@ export function motion(options = {}) {
     throw new RangeError('Motion distances must be between 0 and 10000 px')
   }
   return node => {
-    const style = node.style
-    if ((!lift && !press) || !('translate' in style)) return
+    if ((!lift && !press) || !('translate' in node.style)) return
+    const surface = node.querySelector(':scope > [data-motion-surface]') ?? node
+    const style = surface.style
     const win = node.ownerDocument.defaultView
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
     let y = 0, velocity = 0, target = 0, last, frame = null
-    let restore, x, top, z
+    let restore, x, top, z, displayed = 0
 
     function render() {
+      displayed = y
       if (!y) {
         restore?.()
         restore = null
@@ -27,7 +35,7 @@ export function motion(options = {}) {
         const priority = style.getPropertyPriority('translate')
         restore = () => style.setProperty('translate', saved, priority)
         // Computed components can contain spaces inside calc().
-        ;[x, top = '0px', z = ''] = win.getComputedStyle(node).translate.split(/ (?![^(]*\))/)
+        ;[x, top = '0px', z = ''] = win.getComputedStyle(surface).translate.split(/ (?![^(]*\))/)
       }
       style.setProperty('translate', x === 'none' ? `0px ${y}px` :
         `${x} calc(${top} + ${y}px) ${z}`, 'important')
@@ -56,11 +64,29 @@ export function motion(options = {}) {
       render()
     }
 
+    function destination(event) {
+      if (event.pointerType === 'touch' && event.type !== 'pointerdown') return 0
+      const desired = targets[event.type] ?? 0
+      if (!desired || surface !== node) return desired
+
+      // Keep a stationary pointer inside the moving rectangle. Measure the
+      // last painted position, not the spring state between input events.
+      const { top, bottom, left, right } = node.getBoundingClientRect()
+      const { clientX, clientY } = event
+      if (clientX < left || clientX >= right || clientY < top || clientY >= bottom) return desired
+      // Reserve half the clearance from the resting edges. If the pointer
+      // entered an already displaced part, use the current edge as well.
+      const min = displayed + clientY - bottom
+      const max = displayed + clientY - top
+      if (desired <= min) return min > 0 ? (min + displayed) / 2 : min / 2
+      if (desired >= max) return max < 0 ? (max + displayed) / 2 : max / 2
+      return desired
+    }
+
     function change(event) {
       if (event.isPrimary === false) return
       if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
-      const touch = event.pointerType === 'touch' && event.type !== 'pointerdown'
-      const next = touch ? 0 : targets[event.type] ?? 0
+      const next = destination(event)
       if (next === target) return
       const now = event.timeStamp
       if (frame !== null) advance(now)
