@@ -46,12 +46,18 @@ export function buildMap(width, height, radius, ior, thickness) {
     pixels[i + 1] = pixels[right + 1] = center + green
     pixels[i + down + 1] = pixels[right + down + 1] = center - green
   }
+  const horizontal = []
   for (let y = 0; y < h / 2; y++) {
     const dy = r - (y + 0.5) * th
     let verticalShift
     for (let x = 0; x < w / 2; x++) {
       const dx = r - (x + 0.5) * tw
       const i = 4 * (y * w + x)
+      // A side-wall normal persists down its column to the midline.
+      if (horizontal[x] !== undefined) {
+        paint(i, x, y, horizontal[x], 0, 128)
+        continue
+      }
       // The remaining half-row only gets farther from the rim.
       const corner = dx > 0 && dy > 0
       const distance = corner ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy)
@@ -108,6 +114,7 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
+      if (!ny) horizontal[x] = 2 * x + 1 === w ? 0 : shift
       if (!nx) verticalShift = 2 * y + 1 === h ? 0 : shift
       paint(i, x, y, 2 * x + 1 === w ? 0 : nx * shift, 2 * y + 1 === h ? 0 : ny * shift, nx && ny ? 127.5 : 128)
     }
