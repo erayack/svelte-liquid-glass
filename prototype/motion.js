@@ -10,6 +10,7 @@ export function motion(options = {}) {
     let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
+      if (now <= last) return
       // Time in spring units (32 rad/s); velocity in px per unit.
       const dt = (now - last) * 0.032
       last = now
@@ -22,7 +23,7 @@ export function motion(options = {}) {
     }
 
     function tick(now) {
-      advance(Math.max(last, now))
+      advance(now)
       if (Math.abs(target - y) + Math.abs(velocity) < 0.00001) {
         y = target
         velocity = 0
@@ -35,7 +36,7 @@ export function motion(options = {}) {
     function change(event) {
       if (media.matches) return
       const now = event.timeStamp
-      if (frame !== null) advance(Math.max(last, now))
+      if (frame !== null) advance(now)
       target = targets[event.type]
       if (frame === null && target !== y) {
         last = now
