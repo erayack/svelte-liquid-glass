@@ -8,11 +8,23 @@ export function motion(options = {}) {
     const win = node.ownerDocument.defaultView
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
     const style = node.style
-    const saved = style.translate
-    const priority = style.getPropertyPriority('translate')
-    // Computed components can contain spaces inside calc().
-    const base = win.getComputedStyle(node).translate
-    const [x, top = '0px', z = ''] = base.split(/ (?![^(]*\))/)
+    let restore, x, top, z
+    function render() {
+      if (!y) {
+        restore?.()
+        restore = null
+        return
+      }
+      if (!restore) {
+        const saved = style.translate
+        const priority = style.getPropertyPriority('translate')
+        restore = () => style.setProperty('translate', saved, priority)
+        // Computed components can contain spaces inside calc().
+        ;[x, top = '0px', z = ''] = win.getComputedStyle(node).translate.split(/ (?![^(]*\))/)
+      }
+      style.setProperty('translate', x === 'none' ? `0px ${y}px` :
+        `${x} calc(${top} + ${y}px) ${z}`, 'important')
+    }
     let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
@@ -35,9 +47,7 @@ export function motion(options = {}) {
         velocity = 0
         frame = null
       } else frame = win.requestAnimationFrame(tick)
-      if (!y) style.setProperty('translate', saved, priority)
-      else style.setProperty('translate', base === 'none' ? `0px ${y}px` :
-        `${x} calc(${top} + ${y}px) ${z}`, 'important')
+      render()
     }
 
     function change(event) {
@@ -55,7 +65,7 @@ export function motion(options = {}) {
       if (frame !== null) win.cancelAnimationFrame(frame)
       frame = null
       y = velocity = target = 0
-      style.setProperty('translate', saved, priority)
+      render()
     }
 
     const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0 }
