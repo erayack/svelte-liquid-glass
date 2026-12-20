@@ -1,6 +1,9 @@
 /** @returns {import('svelte/attachments').Attachment<HTMLElement>} */
 export function motion(options = {}) {
   const { lift = 6, press = 2 } = options
+  if (![lift, press].every(n => Number.isFinite(n) && n >= 0 && n <= 1e4)) {
+    throw new RangeError('Motion distances must be between 0 and 10000 px')
+  }
   return node => {
     const win = node.ownerDocument.defaultView
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
