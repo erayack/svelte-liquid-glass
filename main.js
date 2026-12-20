@@ -32,7 +32,10 @@ async function run() {
   const attach = id === 'prototype'
     ? (await import('./prototype/glass.js')).glass()
     : fromAction(action)
-  const scene = mount(Scene, {target, props: {id, attach, Card}})
+  const move = id === 'prototype' && query.has('motion')
+    ? (await import('./prototype/motion.js')).motion()
+    : null
+  const scene = mount(Scene, {target, props: {id, attach, Card, move}})
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
   window.setCount = async n => {
     const start = performance.now()

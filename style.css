@@ -16,4 +16,6 @@ iframe {width:100%;height:290px;border:0;border-radius:16px}
 .samples {position:relative;display:flex;min-height:100vh;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px;padding:12px}
 .slot,.surface,.label {position:relative;width:120px;height:72px;border-radius:24px}
 .label {display:grid;place-items:center;color:white;font:600 22px system-ui;text-shadow:0 1px 4px #0009}
+.slot button {display:block;padding:0;border:0;background:transparent;cursor:pointer}
+[data-motion-surface] {pointer-events:none}
 .css {background:#ffffff20;backdrop-filter:blur(3px) saturate(1.4);box-shadow:inset 0 1px 2px #fff9,0 4px 16px #0002}

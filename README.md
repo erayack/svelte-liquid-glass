@@ -32,7 +32,24 @@ Use counts from 1, 10, 50, 100. Keep other heavy workloads idle when benchmarkin
 
 A rounded-rectangle signed distance calculation gives the inward normal. A circular bevel and Snell's law approximate a ray offset, capped for small surfaces. Only the bevel bends; foreground DOM stays sharp. The generated map is bounded to 512 pixels per axis. Live elements with matching dimensions and optical parameters share one SVG filter per root; the last release removes it. The attachment observes border-box size and doesn't run an animation loop.
 
-**Limitations:** Chromium is selected conservatively using a UA and CSS syntax check, not a rendering proof. Other browsers get a CSS blur approximation. Safari, Firefox, mobile, SSR/hydration, strict CSP, arbitrary shapes and nested backdrop roots are not verified. Inline styles override radius, background color, box shadow and backdrop filtering while mounted. The effect needs a non-opaque host. There is no WebGL backend, spring motion, dispersion, fusion or production API yet.
+**Limitations:** Chromium is selected conservatively using a UA and CSS syntax check, not a rendering proof. Other browsers get a CSS blur approximation. Safari, Firefox, mobile, SSR/hydration, strict CSP, arbitrary shapes and nested backdrop roots are not verified. Inline styles override radius, background color, box shadow and backdrop filtering while mounted. The effect needs a non-opaque host. There is no WebGL backend, dispersion, fusion or production API yet.
+
+### Optional motion
+
+Choose **Try glass motion** (`?engine=prototype&motion`). Only this example loads the separate motion module; the six benchmark scenes stay static.
+
+```svelte
+<script>
+  import { glass } from './prototype/glass.js'
+  import { motion } from './prototype/motion.js'
+</script>
+
+<button type="button" style="padding:0;border:0;background:transparent" {@attach motion({ lift: 6, press: 2 })}>
+  <span data-motion-surface style="display:block;padding:1rem;pointer-events:none" {@attach glass()}>Continue</span>
+</button>
+```
+
+The button keeps its native hit area and focus while its non-interactive child moves. Distances are CSS pixels. The spring owns CSS translate during displacement, sleeps at rest and resets when reduced motion is requested. Without a marked direct child, motion moves the host itself and limits travel near vertical edges. That approximation can still lose pointer hits on transformed, clipped or rounded controls; use the stable host for buttons.
 
 ## First measurements
 

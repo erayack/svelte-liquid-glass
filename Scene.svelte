@@ -1,5 +1,6 @@
 <script>
-  let {id, attach, Card} = $props()
+  let {id, attach, Card, move} = $props()
+  let clicks = $state(0)
   let count = $state(0)
   export function setCount(n) { count = n }
 </script>
@@ -10,7 +11,11 @@
   <div class="samples">
     {#each Array(count) as _}
       <div class="slot">
-        {#if Card}
+        {#if move}
+          <button type="button" {@attach move} onclick={() => clicks++}>
+            <span class="label" data-motion-surface {@attach attach}>Clicks: {clicks}</span>
+          </button>
+        {:else if Card}
           <Card live tint={0.14} style="width:120px;height:72px;border-radius:24px;padding:0"><span class="label">Aa</span></Card>
         {:else if id === 'shulya'}
           <div class="surface" style="position:absolute;inset:0" {@attach attach}></div>

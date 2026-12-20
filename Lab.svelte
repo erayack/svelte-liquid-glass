@@ -19,6 +19,7 @@
   </header>
   <p>Compare the grid at the rim and the text at the center. Open a scene to test it in isolation.</p>
   <label>Move backdrop <input type="range" min="0" max="32" value={offset} oninput={move}> {offset}px</label>
+  <a href="?engine=prototype&motion">Try glass motion</a>
   <section>
     {#each Object.entries(engines) as [engine, name]}
       <article>

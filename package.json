@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "bench": "npm run build && node bench.mjs",
-    "check": "npm test && npm run build && node check.mjs"
+    "check": "npm test && node --test prototype/motion-click.test.mjs && npm run build && node check.mjs"
   },
   "keywords": [],
   "author": "",
