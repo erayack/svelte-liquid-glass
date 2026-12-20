@@ -41,15 +41,24 @@ export function buildMap(width, height, radius, ior, thickness) {
       if (hi <= 0) continue
       if (depth < span && dx > 0 && dy > 0) {
         let u = 0, v = 0, hits = 0
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-          const sx = Math.max(0, dx + a * width / (3 * w))
-          const sy = Math.max(0, dy + b * height / (3 * h))
-          const length = Math.sqrt(sx * sx + sy * sy)
-          if (length > r || !length) continue
-          const weight = trace(r - length) / length
-          u += sx * weight
-          v += sy * weight
-          hits++
+        const swap = dx < dy
+        const X = swap ? dy : dx, Y = swap ? dx : dy
+        const W = swap ? height / h : width / w, H = swap ? width / w : height / h
+        const left = X - W / 2
+        for (let a = -1; a <= 1; a++) {
+          const sy = Math.max(0, Y + a * H / 3)
+          if (sy >= r) continue
+          const size = Math.min(W, Math.sqrt(r * r - sy * sy) - left)
+          if (size <= 0) continue
+          for (const t of [0.5 - 1 / Math.sqrt(12), 0.5 + 1 / Math.sqrt(12)]) {
+            const sx = Math.max(0, left + size * t)
+            const length = Math.sqrt(sx * sx + sy * sy)
+            if (!length) continue
+            const weight = size * trace(Math.max(0, r - length)) / length
+            u += (swap ? sy : sx) * weight
+            v += (swap ? sx : sy) * weight
+            hits += size
+          }
         }
         if (hits) {
           pixels[i] -= Math.sign(px) * u / hits
