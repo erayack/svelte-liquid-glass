@@ -47,24 +47,29 @@ export function buildMap(width, height, radius, ior, thickness) {
   }
   for (let y = 0; y < h / 2; y++) {
     const dy = r - (y + 0.5) * th
+    let verticalShift
     for (let x = 0; x < w / 2; x++) {
       const dx = r - (x + 0.5) * tw
       const i = 4 * (y * w + x)
       // The remaining half-row only gets farther from the rim.
-      if (Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) break
-      const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
-      const depth = r - corner - Math.min(Math.max(dx, dy), 0)
+      const corner = dx > 0 && dy > 0
+      const distance = corner ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy)
+      const depth = r - distance
       if (depth >= rim + reach) break
       if (depth < -reach) continue
-      const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
-      const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
+      const nx = corner ? dx / distance : dx === dy ? 0.5 : Number(dx > dy)
+      const ny = corner ? dy / distance : dx === dy ? 0.5 : Number(dy > dx)
       const span = 0.5 * (nx * tw + ny * th)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0 || lo >= rim) continue
+      if (!nx && verticalShift !== undefined) {
+        paint(i, x, y, 0, verticalShift, 128)
+        continue
+      }
       // Partial coverage: clip three strips against the arc along the
       // dominant normal axis. Squared distance from the edge resolves
       // the vertical tangent; t * size is proportional to the Jacobian.
-      if (depth < span && dx > 0 && dy > 0) {
+      if (depth < span && corner) {
         let u = 0, v = 0, hits = 0
         const swap = dx < dy
         const X = swap ? dy : dx, Y = swap ? dx : dy
@@ -102,6 +107,7 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
+      if (!nx) verticalShift = 2 * y + 1 === h ? 0 : shift
       paint(i, x, y, 2 * x + 1 === w ? 0 : nx * shift, 2 * y + 1 === h ? 0 : ny * shift, nx && ny ? 127.5 : 128)
     }
   }
