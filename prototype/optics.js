@@ -11,6 +11,7 @@ export function buildMap(width, height, radius, ior, thickness) {
   const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
   // Over each incidence interval height falls and bend grows. Opposite
   // endpoints bound their product; also cap travel on small surfaces.
+  const inverseIndex = 1 / ior
   let range = 0
   const slices = 128
   for (let j = 0; j < slices && ior > 1 && rim > 0; j++) {
@@ -20,10 +21,10 @@ export function buildMap(width, height, radius, ior, thickness) {
   }
   const limit = Math.min(range, width / 4, height / 4)
   function slope(sine, cosine) {
-    const transmitted = sine / ior
+    const transmitted = sine * inverseIndex
     const normal = Math.sqrt(1 - transmitted * transmitted)
     // tan(incident - transmitted) from the two unit directions.
-    return (sine * normal - cosine * transmitted) / (cosine * normal + sine * transmitted)
+    return sine * (normal - cosine * inverseIndex) / (cosine * normal + sine * transmitted)
   }
   function trace(depth) {
     if (!limit || depth >= rim) return 0
