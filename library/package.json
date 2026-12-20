@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "description": "Refractive glass materials and optional spring motion for Svelte 5 attachments.",
   "license": "ISC",
+  "homepage": "https://svelte-liquid-glass.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erayack/svelte-liquid-glass.git",
+    "directory": "library"
+  },
+  "bugs": "https://github.com/erayack/svelte-liquid-glass/issues",
   "type": "module",
   "sideEffects": false,
   "files": ["dist"],

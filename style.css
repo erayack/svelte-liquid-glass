@@ -7,6 +7,7 @@ header {display:flex;align-items:center;justify-content:space-between;gap:1rem;f
 .brand,.masthead nav {display:flex;align-items:center;gap:28px}
 .brand {font-weight:650;font-size:18px;letter-spacing:-.045em;gap:10px;color:#17191e}
 .brand span {width:29px;height:29px;border-radius:50%;background:radial-gradient(circle at 32% 18%,white,#c7d8ec 14%,#484669 47%,#181621 62%,#857fee 77%,#eff4ff);box-shadow:inset 0 -2px 3px #ffffffbb,0 1px 3px #15173525}
+footer {display:flex;gap:20px;flex-wrap:wrap;margin-top:54px;border-top:1px solid #ebecf0;padding-top:20px;font-size:14px;color:#52596b}
 .version {margin-left:auto;font-size:13px;color:#444750;padding:6px 12px;border-radius:24px;background:#f4f5f7}
 #compare,#materials {margin:60px 0 24px;border-top:1px solid #ebecf0;padding-top:40px}
 h1,h2 {margin:0;font-size:clamp(32px,3.2vw,48px);font-weight:590;letter-spacing:-.055em}

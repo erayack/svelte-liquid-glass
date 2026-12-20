@@ -20,7 +20,7 @@
       <a href="#materials">Materials</a>
       <a href="#compare">Compare</a>
     </nav>
-    <span class="version">Svelte 5</span>
+    <a class="version" href="https://github.com/erayack/svelte-liquid-glass">GitHub ↗</a>
   </header>
   <div id="examples">
     <h1>Component gallery</h1>
@@ -52,4 +52,9 @@
       </article>
     {/each}
   </section>
+  <footer>
+    <a href="https://github.com/erayack/svelte-liquid-glass/blob/main/library/README.md">API documentation</a>
+    <a href="https://github.com/erayack/svelte-liquid-glass/blob/main/.agents/skills/svelte-liquid-glass/SKILL.md">Agent skill</a>
+    <a href="/licenses.md">Third-party licenses</a>
+  </footer>
 </main>

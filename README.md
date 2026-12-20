@@ -1,14 +1,32 @@
 # Svelte Liquid Glass
 
-The private workspace contains a standalone [Svelte 5 library](library/README.md), a material playground, and a renderer comparison lab. Only `library/` is packable for distribution. React and the comparison engines are dev dependencies of the lab, never dependencies of the library.
+[Live gallery](https://svelte-liquid-glass.pages.dev/) · [API documentation](library/README.md) · [Agent skill](.agents/skills/svelte-liquid-glass/SKILL.md)
 
-![Live Svelte examples](results/gallery.png)
+Typed glass materials and optional spring motion for Svelte 5.29+. No additional runtime dependencies. Chromium can refract live backgrounds; Firefox and WebKit use CSS blur and tint.
+
+```sh
+npm install svelte-liquid-glass
+```
+
+```svelte
+<script lang="ts">
+  import { glass } from 'svelte-liquid-glass'
+</script>
+
+<nav {@attach glass({ material: 'frosted', radius: 24 })}>Navigation</nav>
+```
+
+For an AI coding assistant, copy the [svelte-liquid-glass skill directory](.agents/skills/svelte-liquid-glass) into your app’s `.agents/skills/` directory. Agents that support project skills can then use it to pick presets, wire accessible controls and verify SSR. In Pi, invoke `/skill:svelte-liquid-glass` after discovery.
+
+The npm package is built from `library/`. React and the comparison engines are dev dependencies of the lab, never dependencies of the library.
+
+![Live Svelte examples](public/gallery.png)
 
 ## Component gallery
 
 The white playground opens with nine interactive examples. Filter by category, switch on **White backdrop** to remove the artwork, or open **Code** on any tile. The preview and copy button use the same standalone file from [examples/](examples/). Each imports the public `svelte-liquid-glass` package; the lab resolves this name to local TypeScript during development. The music player synthesizes its loops in the browser after you press play.
 
-Install the library tarball first, then copy a file into your Svelte 5 project. Glass needs some detail behind it to show refraction. The examples, artwork and clipboard tools are not part of the package.
+Install the library first, then copy a file into your Svelte 5 project. Glass needs some detail behind it to show refraction. The examples, artwork and clipboard tools are not part of the package.
 
 ![Liquid Glass playground](results/materials.png)
 
