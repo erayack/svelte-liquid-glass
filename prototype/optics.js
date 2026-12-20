@@ -5,6 +5,8 @@ export function buildMap(width, height, radius, ior, thickness) {
   const w = Math.max(1, Math.round(width * density))
   const h = Math.max(1, Math.round(height * density))
   const pixels = new Uint8ClampedArray(4 * w * h)
+  // Fill neutral RGBA in native byte order.
+  new Uint32Array(pixels.buffer).fill(new Uint32Array(new Uint8Array([128, 128, 0, 255]).buffer)[0])
   const r = Math.min(radius, width / 2, height / 2)
   const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
   // Over each incidence interval height falls and bend grows. Opposite
@@ -41,16 +43,14 @@ export function buildMap(width, height, radius, ior, thickness) {
       const px = (x + 0.5) * width / w - width / 2
       const dx = Math.abs(px) - width / 2 + r
       const i = 4 * (y * w + x)
-      function paint(red = 0, green = 0, center = 128) {
+      function paint(red, green, center) {
         const right = i + 4 * (w - 1 - 2 * x)
         const down = 4 * w * (h - 1 - 2 * y)
         pixels[i] = pixels[i + down] = center + red
         pixels[right] = pixels[right + down] = center - red
         pixels[i + 1] = pixels[right + 1] = center + green
         pixels[i + down + 1] = pixels[right + down + 1] = center - green
-        pixels[i + 3] = pixels[right + 3] = pixels[i + down + 3] = pixels[right + down + 3] = 255
       }
-      paint()
       if (!limit || Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) continue
       const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
       const depth = r - corner - Math.min(Math.max(dx, dy), 0)
