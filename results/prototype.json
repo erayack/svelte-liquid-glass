@@ -1,0 +1,75 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "rows": [
+    {
+      "engine": "prototype",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": true,
+      "mountMs": 25.899999998509884,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.799999999999955,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "prototype",
+      "n": 10,
+      "errors": [],
+      "mountMs": 24.5,
+      "medianMs": 16.700000000000045,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "prototype",
+      "n": 50,
+      "errors": [],
+      "mountMs": 36,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "prototype",
+      "n": 100,
+      "errors": [],
+      "mountMs": 27.799999998882413,
+      "medianMs": 16.700000000000045,
+      "p95Ms": 49.999999999999886,
+      "over25": 22,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    }
+  ]
+}

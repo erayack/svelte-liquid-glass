@@ -1,0 +1,339 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "rows": [
+    {
+      "engine": "css",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": true,
+      "mountMs": 27.200000001117587,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000273,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "surdeddd",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": true,
+      "mountMs": 19.799999998882413,
+      "medianMs": 16.700000000000045,
+      "p95Ms": 16.700000000000273,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "shulya",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": false,
+      "mountMs": 228,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000273,
+      "over25": 0,
+      "canvases": 2,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 1
+    },
+    {
+      "engine": "crqch",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": true,
+      "mountMs": 16.59999999962747,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000728,
+      "over25": 0,
+      "canvases": 1,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "react",
+      "n": 1,
+      "errors": [],
+      "stableInterior": true,
+      "changedInterior": true,
+      "mountMs": 15.300000000745058,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000273,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 1,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "css",
+      "n": 10,
+      "errors": [],
+      "mountMs": 27.09999999962747,
+      "medianMs": 16.700000000000045,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "surdeddd",
+      "n": 10,
+      "errors": [],
+      "mountMs": 23.200000001117587,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 10,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "shulya",
+      "n": 10,
+      "errors": [],
+      "mountMs": 236.40000000037253,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 11,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 1
+    },
+    {
+      "engine": "crqch",
+      "n": 10,
+      "errors": [],
+      "mountMs": 18.59999999962747,
+      "medianMs": 33.19999999999982,
+      "p95Ms": 33.40000000000009,
+      "over25": 31,
+      "canvases": 10,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "react",
+      "n": 10,
+      "errors": [],
+      "mountMs": 17.59999999962747,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.799999999999955,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 10,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "css",
+      "n": 50,
+      "errors": [],
+      "mountMs": 27.799999998882413,
+      "medianMs": 16.699999999999932,
+      "p95Ms": 16.799999999999955,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "surdeddd",
+      "n": 50,
+      "errors": [],
+      "mountMs": 19.90000000037253,
+      "medianMs": 16.699999999999932,
+      "p95Ms": 16.700000000000045,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 50,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "shulya",
+      "n": 50,
+      "errors": [],
+      "mountMs": 277.80000000074506,
+      "medianMs": 16.799999999999955,
+      "p95Ms": 33.399999999999864,
+      "over25": 30,
+      "canvases": 51,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 1
+    },
+    {
+      "engine": "crqch",
+      "n": 50,
+      "errors": [],
+      "mountMs": 17.399999998509884,
+      "medianMs": 133.1999999999989,
+      "p95Ms": 133.40000000000055,
+      "over25": 60,
+      "canvases": 50,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "react",
+      "n": 50,
+      "errors": [],
+      "mountMs": 15.699999999254942,
+      "medianMs": 116.59999999999991,
+      "p95Ms": 116.80000000000018,
+      "over25": 60,
+      "canvases": 0,
+      "filters": 50,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "css",
+      "n": 100,
+      "errors": [],
+      "mountMs": 37.40000000037253,
+      "medianMs": 16.699999999999818,
+      "p95Ms": 16.799999999999955,
+      "over25": 0,
+      "canvases": 0,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "surdeddd",
+      "n": 100,
+      "errors": [],
+      "mountMs": 27.90000000037253,
+      "medianMs": 33.30000000000018,
+      "p95Ms": 33.40000000000009,
+      "over25": 56,
+      "canvases": 0,
+      "filters": 100,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "shulya",
+      "n": 100,
+      "errors": [],
+      "mountMs": 304.2000000011176,
+      "medianMs": 50.09999999999991,
+      "p95Ms": 66.70000000000027,
+      "over25": 52,
+      "canvases": 101,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 1
+    },
+    {
+      "engine": "crqch",
+      "n": 100,
+      "errors": [],
+      "mountMs": 18.59999999962747,
+      "medianMs": 250,
+      "p95Ms": 266.7000000000007,
+      "over25": 60,
+      "canvases": 100,
+      "filters": 0,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    },
+    {
+      "engine": "react",
+      "n": 100,
+      "errors": [],
+      "mountMs": 15.800000000745058,
+      "medianMs": 216.70000000000073,
+      "p95Ms": 233.4000000000001,
+      "over25": 60,
+      "canvases": 0,
+      "filters": 100,
+      "label": [
+        120,
+        72
+      ],
+      "remaining": 0
+    }
+  ]
+}
