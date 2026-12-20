@@ -7,11 +7,13 @@ export function buildMap(width, height, radius, ior, thickness) {
   const pixels = new Uint8ClampedArray(4 * w * h)
   const r = Math.min(radius, width / 2, height / 2)
   const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
-  // Limit the offset so very small surfaces can't sample past the center.
+  // Over each incidence interval height falls and bend grows. Opposite
+  // endpoints bound their product; also cap travel on small surfaces.
+  const degree = Math.PI / 180
   let range = 0
-  for (let j = 0; j < 32; j++) {
-    const angle = (j + 1) * Math.PI / 64
-    const z = thickness - rim + rim * Math.cos(j * Math.PI / 64)
+  for (let j = 0; j < 90; j++) {
+    const angle = (j + 1) * degree
+    const z = thickness - rim + rim * Math.cos(j * degree)
     range = Math.max(range, z * Math.tan(angle - Math.asin(Math.sin(angle) / ior)))
   }
   const limit = Math.min(range, width / 4, height / 4)
