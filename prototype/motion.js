@@ -51,7 +51,7 @@ export function motion(options = {}) {
     }
 
     function change(event) {
-      if (media.matches || !event.isPrimary) return
+      if (media.matches || event.isPrimary === false) return
       if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
       const next = event.pointerType === 'touch' && event.type !== 'pointerdown' ? 0 : targets[event.type]
       if (next === target) return
@@ -71,13 +71,14 @@ export function motion(options = {}) {
       render()
     }
 
-    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0 }
-    for (const type in targets) node.addEventListener(type, change)
+    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0, blur: 0 }
+    const source = type => type === 'blur' ? win : node
+    for (const type in targets) source(type).addEventListener(type, change)
     media.addEventListener('change', reset)
     return () => {
       reset()
       media.removeEventListener('change', reset)
-      for (const type in targets) node.removeEventListener(type, change)
+      for (const type in targets) source(type).removeEventListener(type, change)
     }
   }
 }
