@@ -10,7 +10,7 @@ export function motion(options = {}) {
     let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
-      const dt = Math.min(now - last, 32) / 1000
+      const dt = (now - last) / 1000
       last = now
       // Exact critically damped spring over a constant-target interval.
       const offset = y - target
