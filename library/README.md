@@ -2,11 +2,13 @@
 
 Glass materials and spring motion for **Svelte 5.29+**. ESM, typed, no runtime dependencies other than the Svelte peer. No stylesheet or wrapper is required for static glass.
 
-Install the local release tarball in a Svelte project:
+Install in a Svelte project:
 
 ```sh
-npm install /path/to/svelte-liquid-glass-0.1.0.tgz
+npm install svelte-liquid-glass
 ```
+
+Testing a local build instead? Run `npm install /path/to/svelte-liquid-glass-0.1.0.tgz`.
 
 ```svelte
 <script lang="ts">
