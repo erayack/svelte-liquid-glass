@@ -18,12 +18,10 @@ function acquire(node, width, height, radius, ior, thickness) {
     const { w, h, pixels, scale } = buildMap(width, height, radius, ior, thickness)
     canvas.width = w
     canvas.height = h
-    const image = ctx.createImageData(w, h)
-    image.data.set(pixels)
-    ctx.putImageData(image, 0, 0)
+    ctx.putImageData(new ImageData(pixels, w, h), 0, 0)
     function svg(tag, attributes) {
       const el = doc.createElementNS('http://www.w3.org/2000/svg', tag)
-      for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value)
+      for (const name of Object.keys(attributes)) el.setAttribute(name, attributes[name])
       return el
     }
     const id = 'sgl-map-' + ++nextId
@@ -67,7 +65,7 @@ export function glass({ radius = 24, ior = 1.46, thickness = 14, blur = 1.2 } = 
     set('border-radius', radius + 'px')
     set('box-shadow', 'inset 0 1px 1px #ffffffad,inset 0 -1px 2px #ffffff69,0 5px 16px #12203526')
     set('background-color', 'rgba(255,255,255,.10)')
-    const property = win.CSS.supports('backdrop-filter','blur(1px)') ? 'backdrop-filter' : '-webkit-backdrop-filter'
+    const property = 'backdropFilter' in style ? 'backdrop-filter' : '-webkit-backdrop-filter'
     const fallback = 'blur(5px) saturate(1.3)'
     set(property, fallback)
     // A syntax check alone also succeeds on engines that don't paint URL backdrops.
