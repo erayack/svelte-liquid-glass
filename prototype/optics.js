@@ -26,28 +26,32 @@ export function buildMap(width, height, radius, ior, thickness) {
     const heightAtRay = thickness - rim * (1 - cosine)
     return 127.5 * Math.min(1, heightAtRay * slope / limit)
   }
+  const tw = width / w, th = height / h
+  const reach = Math.hypot(tw, th) / 2
+  const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
+  const nodes = [a, b]
   for (let y = 0; y < h; y++) {
     const py = (y + 0.5) * height / h - height / 2
     const dy = Math.abs(py) - height / 2 + r
     for (let x = 0; x < w; x++) {
       const px = (x + 0.5) * width / w - width / 2
       const dx = Math.abs(px) - width / 2 + r
-      const corner = Math.hypot(Math.max(dx, 0), Math.max(dy, 0))
+      const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
       const depth = r - corner - Math.min(Math.max(dx, dy), 0)
       const i = 4 * (y * w + x)
       pixels[i] = pixels[i + 1] = 128
       pixels[i + 3] = 255
-      if (depth >= rim || depth < -0.5 * Math.hypot(width / w, height / h)) continue
+      if (depth >= rim || depth < -reach) continue
       const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
       const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
-      const span = 0.5 * (nx * width / w + ny * height / h)
+      const span = 0.5 * (nx * tw + ny * th)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0) continue
       if (depth < span && dx > 0 && dy > 0) {
         let u = 0, v = 0, hits = 0
         const swap = dx < dy
         const X = swap ? dy : dx, Y = swap ? dx : dy
-        const W = swap ? height / h : width / w, H = swap ? width / w : height / h
+        const W = swap ? th : tw, H = swap ? tw : th
         const left = X - W / 2
         const top = Y - H / 2
         const extent = Math.min(H, Math.sqrt(Math.max(0, r * r - Math.max(0, left) ** 2)) - top)
@@ -56,7 +60,7 @@ export function buildMap(width, height, radius, ior, thickness) {
           if (sy >= r) continue
           const size = Math.min(W, Math.sqrt(r * r - sy * sy) - left)
           if (size <= 0) continue
-          for (const t of [0.5 - 1 / Math.sqrt(12), 0.5 + 1 / Math.sqrt(12)]) {
+          for (const t of nodes) {
             const sx = Math.max(0, left + size * (1 - t * t))
             const length = Math.sqrt(sx * sx + sy * sy)
             if (!length) continue
@@ -72,8 +76,7 @@ export function buildMap(width, height, radius, ior, thickness) {
           continue
         }
       }
-      const mid = (lo + hi) / 2, step = (nx && ny ? Math.hypot(nx * width / w, ny * height / h) : hi - lo) / Math.sqrt(12)
-      const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
+      const mid = (lo + hi) / 2, step = (nx && ny ? Math.hypot(nx * tw, ny * th) : hi - lo) / Math.sqrt(12)
       const shift = lo === 0
         ? a * trace(hi * a * a) + b * trace(hi * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2
