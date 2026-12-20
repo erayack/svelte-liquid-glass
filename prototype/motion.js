@@ -33,10 +33,11 @@ export function motion(options = {}) {
 
     function change(event) {
       if (media.matches) return
-      if (frame !== null) advance(Math.max(last, win.performance.now()))
+      const now = event.timeStamp
+      if (frame !== null) advance(Math.max(last, now))
       target = targets[event.type]
       if (frame === null && target !== y) {
-        last = win.performance.now()
+        last = now
         frame = win.requestAnimationFrame(tick)
       }
     }
