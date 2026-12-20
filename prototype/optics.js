@@ -41,12 +41,12 @@ export function buildMap(width, height, radius, ior, thickness) {
       const i = 4 * (y * w + x)
       pixels[i] = pixels[i + 1] = 128
       pixels[i + 3] = 255
-      if (depth >= rim || depth < -reach) continue
+      if (depth >= rim + reach || depth < -reach) continue
       const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
       const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
       const span = 0.5 * (nx * tw + ny * th)
       const lo = Math.max(0, depth - span), hi = depth + span
-      if (hi <= 0) continue
+      if (hi <= 0 || lo >= rim) continue
       if (depth < span && dx > 0 && dy > 0) {
         let u = 0, v = 0, hits = 0
         const swap = dx < dy
