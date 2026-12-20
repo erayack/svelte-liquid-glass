@@ -48,10 +48,12 @@ export function buildMap(width, height, radius, ior, thickness) {
   }
   const horizontal = []
   for (let y = 0; y < h / 2; y++) {
-    const dy = r - (y + 0.5) * th
+    const topDepth = (y + 0.5) * th
+    const dy = r - topDepth
     let verticalShift
     for (let x = 0; x < w / 2; x++) {
-      const dx = r - (x + 0.5) * tw
+      const leftDepth = (x + 0.5) * tw
+      const dx = r - leftDepth
       const i = 4 * (y * w + x)
       // A side-wall normal persists down its column to the midline.
       if (horizontal[x] !== undefined || verticalShift !== undefined) {
@@ -60,8 +62,9 @@ export function buildMap(width, height, radius, ior, thickness) {
       }
       // The remaining half-row only gets farther from the rim.
       const corner = dx > 0 && dy > 0
-      const distance = corner ? Math.sqrt(dx * dx + dy * dy) : Math.max(dx, dy)
-      const depth = r - distance
+      const distance = corner ? Math.sqrt(dx * dx + dy * dy) : 0
+      // Avoid cancellation at the first straight texel, whose lower bound is zero.
+      const depth = corner ? r - distance : Math.min(leftDepth, topDepth)
       if (depth >= rim + reach) break
       if (depth < -reach) continue
       const nx = corner ? dx / distance : dx === dy ? 0.5 : Number(dx > dy)
