@@ -45,8 +45,10 @@ export function buildMap(width, height, radius, ior, thickness) {
         const X = swap ? dy : dx, Y = swap ? dx : dy
         const W = swap ? height / h : width / w, H = swap ? width / w : height / h
         const left = X - W / 2
-        for (let a = -1; a <= 1; a++) {
-          const sy = Math.max(0, Y + a * H / 3)
+        const top = Y - H / 2
+        const extent = Math.min(H, Math.sqrt(Math.max(0, r * r - Math.max(0, left) ** 2)) - top)
+        for (let a = 0; a < 3; a++) {
+          const sy = Math.max(0, top + (a + 0.5) * extent / 3)
           if (sy >= r) continue
           const size = Math.min(W, Math.sqrt(r * r - sy * sy) - left)
           if (size <= 0) continue
