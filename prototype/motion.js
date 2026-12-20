@@ -12,7 +12,7 @@ export function motion(options = {}) {
     function advance(now) {
       const dt = Math.min(now - last, 32) / 1000
       last = now
-      const steps = Math.ceil(dt * 120)
+      const steps = Math.ceil(dt * 240)
       const h = dt / steps
       for (let i = 0; i < steps; i++) {
         velocity += (1024 * (target - y) - 64 * velocity) * h
