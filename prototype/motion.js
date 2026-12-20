@@ -51,7 +51,8 @@ export function motion(options = {}) {
     }
 
     function change(event) {
-      if (media.matches) return
+      if (media.matches || !event.isPrimary) return
+      if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
       const now = event.timeStamp
       if (frame !== null) advance(now)
       target = targets[event.type]
