@@ -12,13 +12,12 @@ export function motion(options = {}) {
     function advance(now) {
       const dt = Math.min(now - last, 32) / 1000
       last = now
-      const steps = Math.ceil(dt * 240)
-      const h = dt / steps
-      for (let i = 0; i < steps; i++) {
-        const mid = (velocity + 512 * h * (target - y)) / (1 + 16 * h) ** 2
-        velocity = 2 * mid - velocity
-        y += mid * h
-      }
+      // Exact critically damped spring over a constant-target interval.
+      const offset = y - target
+      const drift = (velocity + 32 * offset) * dt
+      const decay = Math.exp(-32 * dt)
+      y = target + (offset + drift) * decay
+      velocity = (velocity - 32 * drift) * decay
     }
 
     function tick(now) {
