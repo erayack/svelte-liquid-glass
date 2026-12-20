@@ -20,10 +20,10 @@ export function buildMap(width, height, radius, ior, thickness) {
       const i = 4 * (y * w + x)
       pixels[i] = pixels[i + 1] = 128
       pixels[i + 3] = 255
-      if (depth >= rim || depth < 0) continue
+      if (depth >= rim || depth < -0.5 * Math.hypot(width / w, height / h)) continue
       const nx = corner ? Math.max(0, dx) / corner : Number(dx >= dy)
       const ny = corner ? Math.max(0, dy) / corner : Number(dy > dx)
-      const sine = 1 - depth / rim
+      const sine = 1 - Math.max(0, depth) / rim
       const bend = Math.asin(sine) - Math.asin(sine / ior)
       const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
       const shift = 127 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
