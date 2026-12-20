@@ -10,6 +10,9 @@ export function motion(options = {}) {
     const style = node.style
     const saved = style.translate
     const priority = style.getPropertyPriority('translate')
+    // Computed components can contain spaces inside calc().
+    const base = win.getComputedStyle(node).translate
+    const [x, top = '0px', z = ''] = base.split(/ (?![^(]*\))/)
     let y = 0, velocity = 0, target = 0, last, frame = null
 
     function advance(now) {
@@ -32,8 +35,9 @@ export function motion(options = {}) {
         velocity = 0
         frame = null
       } else frame = win.requestAnimationFrame(tick)
-      if (y) style.translate = `0px ${y}px`
-      else style.setProperty('translate', saved, priority)
+      if (!y) style.setProperty('translate', saved, priority)
+      else style.setProperty('translate', base === 'none' ? `0px ${y}px` :
+        `${x} calc(${top} + ${y}px) ${z}`, 'important')
     }
 
     function change(event) {
