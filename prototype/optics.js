@@ -18,9 +18,13 @@ export function buildMap(width, height, radius, ior, thickness) {
   function trace(depth) {
     if (!limit || ior === 1 || depth >= rim) return 0
     const sine = 1 - depth / rim
-    const bend = Math.asin(sine) - Math.asin(sine / ior)
-    const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
-    return 127.5 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
+    const cosine = Math.sqrt(1 - sine * sine)
+    const transmitted = sine / ior
+    const normal = Math.sqrt(1 - transmitted * transmitted)
+    // tan(incident - transmitted) from the two unit directions.
+    const slope = (sine * normal - cosine * transmitted) / (cosine * normal + sine * transmitted)
+    const heightAtRay = thickness - rim * (1 - cosine)
+    return 127.5 * Math.min(1, heightAtRay * slope / limit)
   }
   for (let y = 0; y < h; y++) {
     const py = (y + 0.5) * height / h - height / 2
