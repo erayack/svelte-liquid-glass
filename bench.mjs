@@ -11,7 +11,8 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
   const viewport = {width:1440, height:900}
   const page = await browser.newPage({viewport})
-  await page.goto(base)
+  await page.goto(base + '#compare')
+  await page.waitForSelector('article a')
   const available = await page.locator('article a').evaluateAll(links => links.map(link => new URL(link.href).searchParams.get('engine')))
   await page.close()
   const engines = process.env.ENGINE ? available.filter(id => id === process.env.ENGINE) : available

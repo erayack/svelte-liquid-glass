@@ -8,7 +8,7 @@
     { name: 'Low tide', notes: [220, 330, 440, 523, 392, 330, 294, 247], hue: 188 },
     { name: 'Afterglow', notes: [294, 370, 440, 554, 494, 440, 370, 330], hue: 270 }
   ]
-  let index = $state(0)
+  let { index = $bindable(0) } = $props()
   let track = $derived(tracks[index])
   let playing = $state(false)
   let error = $state(false)

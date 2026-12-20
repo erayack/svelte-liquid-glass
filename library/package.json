@@ -1,6 +1,6 @@
 {
   "name": "svelte-liquid-glass",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Refractive glass materials and optional spring motion for Svelte 5 attachments.",
   "license": "ISC",
   "homepage": "https://svelte-liquid-glass.erayackgoz.workers.dev/",

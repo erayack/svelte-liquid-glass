@@ -27,7 +27,7 @@ async function exercise(browser, name) {
   const button = label => page.getByRole('button', { name: label, exact: true })
   const surface = page.locator('#surface')
   const panel = page.locator('#panel')
-  const filters = count => page.waitForFunction(n => document.querySelectorAll('feDisplacementMap').length === n, count)
+  const filters = count => page.waitForFunction(n => document.querySelectorAll('filter[id^="sgl-map-"]').length === n, count)
   const enhanced = name === 'chromium'
   try {
     await page.goto(origin, { waitUntil: 'commit' })
@@ -39,6 +39,7 @@ async function exercise(browser, name) {
     await ready()
     assert.ok(await original.evaluate(node => document.querySelector('#surface') === node), 'SSR node was replaced')
     await filters(+enhanced)
+    assert.equal(await page.locator('feDisplacementMap').count(), enhanced ? 1 : 0)
     const css = await surface.evaluate(el => getComputedStyle(el).backdropFilter || getComputedStyle(el).webkitBackdropFilter)
     assert.match(css, enhanced ? /url\(/ : /blur\(/)
     assert.equal(await panel.evaluate(el => el.style.borderTopLeftRadius), '22px')

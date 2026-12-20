@@ -12,12 +12,12 @@ npx playwright install chromium firefox webkit
 npm run dev           # material playground and renderer comparison
 npm test              # strict TypeScript build, optics and server-safe factories
 npm run check         # unit tests, native pointer and Chromium lab checks
-npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.1.0.tgz
+npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.2.0.tgz
 npm run test:kit      # pack, install locally, typecheck, build Kit, test three engines
 npm run verify        # all of the above; does not publish
 ```
 
-Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.1.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
+Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.2.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
 
 The release check also bundles the installed ESM exports with esbuild (ES2022, minified) and enforces gzip limits of 3,000 bytes for glass, 1,500 for motion and 5,000 for the combined entry. These are consumer bundle budgets, not tarball sizes.
 

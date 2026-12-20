@@ -45,7 +45,7 @@
       radial-gradient(circle at 75% 20%, #fff 0 7%, transparent 7.3%),
       linear-gradient(var(--sky), white);
   }
-  .plain .page { background: white }
+  .plain .page { background: transparent; text-shadow:0 1px 8px white }
   span { margin-bottom: 54px; font: italic 58px Georgia,serif; letter-spacing: -.07em; color: #192744 }
   nav { position: absolute; left: 50%; bottom: 20px; translate: -50%; display: flex; padding: 5px }
   button {

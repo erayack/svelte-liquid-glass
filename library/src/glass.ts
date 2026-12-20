@@ -15,6 +15,8 @@ export interface GlassOptions {
   blur?: number
   /** Non-negative color multiplier. Default: 1.3. */
   saturation?: number
+  /** Fractional red/blue displacement offset, 0–1. Default: 0 (single-pass refraction). */
+  dispersion?: number
   /** CSS background color, including alpha. */
   tint?: string
 }
@@ -35,12 +37,12 @@ interface Filter {
 const roots = new WeakMap<Node, Map<string, Filter>>()
 let nextId = 0
 
-function acquire(node: HTMLElement, width: number, height: number, radius: number, ior: number, thickness: number) {
+function acquire(node: HTMLElement, width: number, height: number, radius: number, ior: number, thickness: number, dispersion: number) {
   const doc = node.ownerDocument
   const root = node.getRootNode() as Document | ShadowRoot
   const pool = roots.get(root) ?? new Map<string, Filter>()
   roots.set(root, pool)
-  const key = [width, height, radius, ior, thickness].join(':')
+  const key = [width, height, radius, ior, thickness, dispersion].join(':')
   let entry = pool.get(key)
   if (!entry) {
     const canvas = doc.createElement('canvas')
@@ -61,10 +63,27 @@ function acquire(node: HTMLElement, width: number, height: number, radius: numbe
     container.style.position = 'absolute'
     const bounds = { x: 0, y: 0, width, height }
     const filter = svg('filter', { id, ...bounds, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })
-    filter.append(
-      svg('feImage', { ...bounds, href: canvas.toDataURL(), preserveAspectRatio: 'none', result: 'map' }),
-      svg('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale })
-    )
+    filter.append(svg('feImage', { ...bounds, href: canvas.toDataURL(), preserveAspectRatio: 'none', result: 'map' }))
+    const displace = (factor: number) => svg('feDisplacementMap', {
+      in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', scale: scale * factor
+    })
+    if (!dispersion) {
+      filter.append(displace(1))
+    } else {
+      // Sample the same lens at three strengths, preserving the green channel's geometry.
+      const channels = ['red', 'green', 'blue']
+      channels.forEach((result, i) => {
+        const r = Number(i === 0), g = Number(i === 1), b = Number(i === 2)
+        filter.append(displace(1 + (i - 1) * dispersion), svg('feColorMatrix', {
+          result, values: `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`
+        }))
+      })
+      // Lighten takes the maximum per channel, recombining the disjoint samples.
+      filter.append(
+        svg('feBlend', { mode: 'lighten', in: 'red', in2: 'green', result: 'rg' }),
+        svg('feBlend', { mode: 'lighten', in: 'rg', in2: 'blue' })
+      )
+    }
     container.append(filter)
     const host = 'body' in root ? root.body : root
     host.append(container)
@@ -91,11 +110,11 @@ export function createMaterial(defaults: GlassOptions) {
 
 /** Apply a material to an existing HTML element. Never wraps or copies its children. */
 export function glass(options: GlassOptions = {}): Attachment<HTMLElement> {
-  const { material = 'clear', radius = 24, ior = 1.46, thickness = 14, saturation = 1.3 } = options
+  const { material = 'clear', radius = 24, ior = 1.46, thickness = 14, saturation = 1.3, dispersion = 0 } = options
   if (!Object.hasOwn(materials, material)) throw new RangeError('Unknown glass material')
   const { blur = materials[material].blur, tint = materials[material].tint } = options
-  if (![radius, ior, thickness, blur, saturation].every(Number.isFinite) ||
-      ior < 1 || Math.min(radius, thickness, blur, saturation) < 0) throw new RangeError('Invalid optical parameters')
+  if (![radius, ior, thickness, blur, saturation, dispersion].every(Number.isFinite) ||
+      ior < 1 || dispersion < 0 || dispersion > 1 || Math.min(radius, thickness, blur, saturation) < 0) throw new RangeError('Invalid optical parameters')
   const fallbackBlur = options.blur ?? Math.max(5, blur)
   return node => {
     const win = node.ownerDocument.defaultView
@@ -120,7 +139,7 @@ export function glass(options: GlassOptions = {}): Attachment<HTMLElement> {
     let observer: ResizeObserver | undefined
     function refresh() {
       const w = node.offsetWidth, h = node.offsetHeight
-      const next = w && h && node.isConnected ? acquire(node, w, h, radius, ior, thickness) : undefined
+      const next = w && h && node.isConnected ? acquire(node, w, h, radius, ior, thickness, dispersion) : undefined
       set(property, next ? `url("#${next.id}") blur(${blur}px) saturate(${saturation})` : fallback)
       current?.release()
       current = next

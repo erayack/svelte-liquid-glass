@@ -10,7 +10,7 @@ Install in a Svelte project:
 npm install svelte-liquid-glass
 ```
 
-Testing a local build instead? Run `npm install /path/to/svelte-liquid-glass-0.1.0.tgz`.
+Testing a local build instead? Run `npm install /path/to/svelte-liquid-glass-0.2.0.tgz`.
 
 ```svelte
 <script lang="ts">
@@ -37,6 +37,7 @@ Testing a local build instead? Run `npm install /path/to/svelte-liquid-glass-0.1
 | `thickness` | 14 | Optical thickness, CSS px. Zero disables refraction. |
 | `ior` | 1.46 | Index of refraction, at least 1. One disables refraction. |
 | `blur` | preset | CSS px; clear 1.2 (5 on CSS fallback), frosted 12, tinted 6 |
+| `dispersion` | 0 | Since 0.2.0. Zero keeps single-pass refraction. Positive values up to 1 separate RGB at refracted edges using three passes. No effect on CSS fallbacks. |
 | `saturation` | 1.3 | Color multiplier |
 | `tint` | preset | CSS background color; use an alpha channel to keep the backdrop visible |
 

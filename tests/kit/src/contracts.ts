@@ -2,7 +2,7 @@ import type { Attachment } from 'svelte/attachments'
 import { createMaterial, glass, motion } from 'svelte-liquid-glass'
 const options = { material: 'tinted' } as const
 export const controls: Attachment<HTMLElement>[] = [
-  glass(options), motion({ press: 3 }), createMaterial(options)({ radius: 18 })
+  glass({ ...options, dispersion: 0.15 }), motion({ press: 3 }), createMaterial(options)({ radius: 18 })
 ]
 // @ts-expect-error Unknown presets must not silently widen to string.
 glass({ material: 'mist' })

@@ -27,6 +27,8 @@ Use the existing HTML and design system. This is a material library, not a compo
 </section>
 ```
 
+RGB dispersion is opt-in and requires svelte-liquid-glass 0.2.0+. Omit `dispersion` for single-pass refraction or older versions. CSS fallback renderers do not show RGB separation.
+
 For a one-off surface, import `glass` and use `{@attach glass({ material: 'clear' })}`. Pass reactive values in the attachment expression. Use `{@attach enabled ? glass() : undefined}` to detach and restore styles.
 
 - Start with `clear` for visible edge bending, `frosted` for busier backgrounds, or `tinted` for a darker surface. Pair each with readable text and an appropriate base style before hydration.
