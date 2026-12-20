@@ -5,9 +5,10 @@ export function motion(options = {}) {
     throw new RangeError('Motion distances must be between 0 and 10000 px')
   }
   return node => {
+    const style = node.style
+    if ((!lift && !press) || !('translate' in style)) return
     const win = node.ownerDocument.defaultView
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
-    const style = node.style
     let restore, x, top, z
     function render() {
       if (!y) {
