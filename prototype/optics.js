@@ -39,6 +39,24 @@ export function buildMap(width, height, radius, ior, thickness) {
       const span = 0.5 * (nx * width / w + ny * height / h)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0) continue
+      if (depth < span && dx > 0 && dy > 0) {
+        let u = 0, v = 0, hits = 0
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+          const sx = Math.max(0, dx + a * width / (3 * w))
+          const sy = Math.max(0, dy + b * height / (3 * h))
+          const length = Math.sqrt(sx * sx + sy * sy)
+          if (length > r || !length) continue
+          const weight = trace(r - length) / length
+          u += sx * weight
+          v += sy * weight
+          hits++
+        }
+        if (hits) {
+          pixels[i] -= Math.sign(px) * u / hits
+          pixels[i + 1] -= Math.sign(py) * v / hits
+          continue
+        }
+      }
       const mid = (lo + hi) / 2, step = (hi - lo) / Math.sqrt(12)
       const shift = (trace(mid - step) + trace(mid + step)) / 2
       pixels[i] -= Math.sign(px) * nx * shift
