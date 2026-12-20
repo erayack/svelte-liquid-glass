@@ -69,7 +69,10 @@ export function buildMap(width, height, radius, ior, thickness) {
         }
       }
       const mid = (lo + hi) / 2, step = (hi - lo) / Math.sqrt(12)
-      const shift = (trace(mid - step) + trace(mid + step)) / 2
+      const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
+      const shift = lo === 0
+        ? a * trace(hi * a * a) + b * trace(hi * b * b)
+        : (trace(mid - step) + trace(mid + step)) / 2
       pixels[i] -= Math.sign(px) * nx * shift
       pixels[i + 1] -= Math.sign(py) * ny * shift
     }
