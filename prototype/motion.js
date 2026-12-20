@@ -15,8 +15,9 @@ export function motion(options = {}) {
       const steps = Math.ceil(dt * 240)
       const h = dt / steps
       for (let i = 0; i < steps; i++) {
-        velocity += (1024 * (target - y) - 64 * velocity) * h
-        y += velocity * h
+        const next = velocity + (1024 * (target - y) - 64 * velocity) * h
+        y += (velocity + next) * h / 2
+        velocity = next
       }
     }
 
