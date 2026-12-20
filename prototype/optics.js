@@ -46,11 +46,9 @@ export function buildMap(width, height, radius, ior, thickness) {
     pixels[i + down + 1] = pixels[right + down + 1] = center - green
   }
   for (let y = 0; y < h / 2; y++) {
-    const py = (y + 0.5) * height / h - height / 2
-    const dy = Math.abs(py) - height / 2 + r
+    const dy = r - (y + 0.5) * th
     for (let x = 0; x < w / 2; x++) {
-      const px = (x + 0.5) * width / w - width / 2
-      const dx = Math.abs(px) - width / 2 + r
+      const dx = r - (x + 0.5) * tw
       const i = 4 * (y * w + x)
       // The remaining half-row only gets farther from the rim.
       if (Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) break
@@ -104,7 +102,7 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
-      paint(i, x, y, px ? nx * shift : 0, py ? ny * shift : 0, nx && ny ? 127.5 : 128)
+      paint(i, x, y, 2 * x + 1 === w ? 0 : nx * shift, 2 * y + 1 === h ? 0 : ny * shift, nx && ny ? 127.5 : 128)
     }
   }
   return { w, h, pixels, scale: 2 * limit }
