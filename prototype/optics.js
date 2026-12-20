@@ -32,6 +32,7 @@ export function buildMap(width, height, radius, ior, thickness) {
     const heightAtRay = thickness - rim * (1 - cosine)
     return 127.5 * Math.min(1, heightAtRay * slope(sine, cosine) / limit)
   }
+  if (!limit) return { w, h, pixels, scale: 0 }
   const tw = width / w, th = height / h
   const reach = Math.hypot(tw, th) / 2
   const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
@@ -51,10 +52,12 @@ export function buildMap(width, height, radius, ior, thickness) {
         pixels[i + 1] = pixels[right + 1] = center + green
         pixels[i + down + 1] = pixels[right + down + 1] = center - green
       }
-      if (!limit || Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) continue
+      // The remaining half-row only gets farther from the rim.
+      if (Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) break
       const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
       const depth = r - corner - Math.min(Math.max(dx, dy), 0)
-      if (depth >= rim + reach || depth < -reach) continue
+      if (depth >= rim + reach) break
+      if (depth < -reach) continue
       const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
       const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
       const span = 0.5 * (nx * tw + ny * th)
