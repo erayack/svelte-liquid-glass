@@ -58,7 +58,11 @@ export function motion(options = {}) {
       const now = event.timeStamp
       if (frame !== null) advance(now)
       target = next
-      if (frame === null && target !== y) {
+      if (target === y && velocity === 0) {
+        if (frame !== null) win.cancelAnimationFrame(frame)
+        frame = null
+        render()
+      } else if (frame === null) {
         last = now
         frame = win.requestAnimationFrame(tick)
       }
