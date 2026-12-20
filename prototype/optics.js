@@ -63,8 +63,8 @@ export function buildMap(width, height, radius, ior, thickness) {
           }
         }
         if (hits) {
-          pixels[i] -= Math.sign(px) * u / hits
-          pixels[i + 1] -= Math.sign(py) * v / hits
+          pixels[i] = 127.5 - Math.sign(px) * u / hits
+          pixels[i + 1] = 127.5 - Math.sign(py) * v / hits
           continue
         }
       }
@@ -73,8 +73,8 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = lo === 0
         ? a * trace(hi * a * a) + b * trace(hi * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2
-      pixels[i] -= Math.sign(px) * nx * shift
-      pixels[i + 1] -= Math.sign(py) * ny * shift
+      pixels[i] = (nx && ny ? 127.5 : 128) - Math.sign(px) * nx * shift
+      pixels[i + 1] = (nx && ny ? 127.5 : 128) - Math.sign(py) * ny * shift
     }
   }
   return { w, h, pixels, scale: 2 * limit }
