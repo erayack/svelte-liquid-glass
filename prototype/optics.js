@@ -103,7 +103,7 @@ export function buildMap(width, height, radius, ior, thickness) {
       // preserve neutral byte 128 and mirrored axial offsets.
       const end = nx && ny ? hi : Math.min(hi, rim)
       const mid = (lo + end) / 2
-      const step = (nx && ny ? Math.hypot(nx * tw, ny * th) : end - lo) / Math.sqrt(12)
+      const step = (nx && ny ? Math.sqrt((nx * tw) ** 2 + (ny * th) ** 2) : end - lo) / Math.sqrt(12)
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
