@@ -53,9 +53,11 @@ export function motion(options = {}) {
     function change(event) {
       if (media.matches || !event.isPrimary) return
       if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
+      const next = event.pointerType === 'touch' && event.type !== 'pointerdown' ? 0 : targets[event.type]
+      if (next === target) return
       const now = event.timeStamp
       if (frame !== null) advance(now)
-      target = targets[event.type]
+      target = next
       if (frame === null && target !== y) {
         last = now
         frame = win.requestAnimationFrame(tick)
