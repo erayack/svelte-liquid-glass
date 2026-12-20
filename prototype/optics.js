@@ -28,8 +28,8 @@ export function buildMap(width, height, radius, ior, thickness) {
       pixels[i] = pixels[i + 1] = 128
       pixels[i + 3] = 255
       if (depth >= rim || depth < -0.5 * Math.hypot(width / w, height / h)) continue
-      const nx = corner ? Math.max(0, dx) / corner : Number(dx >= dy)
-      const ny = corner ? Math.max(0, dy) / corner : Number(dy > dx)
+      const nx = corner ? Math.max(0, dx) / corner : dx === dy ? 0.5 : Number(dx > dy)
+      const ny = corner ? Math.max(0, dy) / corner : dx === dy ? 0.5 : Number(dy > dx)
       const span = 0.5 * (nx * width / w + ny * height / h)
       const lo = Math.max(0, depth - span), hi = depth + span
       if (hi <= 0) continue
