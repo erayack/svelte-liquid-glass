@@ -9,6 +9,13 @@ export function buildMap(width, height, radius, ior, thickness) {
   const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
   // Limit the offset so very small surfaces can't sample past the center.
   const limit = Math.min(thickness, width / 4, height / 4)
+  function trace(depth) {
+    if (depth >= rim) return 0
+    const sine = 1 - depth / rim
+    const bend = Math.asin(sine) - Math.asin(sine / ior)
+    const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
+    return 127 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
+  }
   for (let y = 0; y < h; y++) {
     const py = (y + 0.5) * height / h - height / 2
     const dy = Math.abs(py) - height / 2 + r
@@ -23,10 +30,11 @@ export function buildMap(width, height, radius, ior, thickness) {
       if (depth >= rim || depth < -0.5 * Math.hypot(width / w, height / h)) continue
       const nx = corner ? Math.max(0, dx) / corner : Number(dx >= dy)
       const ny = corner ? Math.max(0, dy) / corner : Number(dy > dx)
-      const sine = 1 - Math.max(depth, (depth + 0.5 * (nx * width / w + ny * height / h)) / 2) / rim
-      const bend = Math.asin(sine) - Math.asin(sine / ior)
-      const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
-      const shift = 127 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
+      const span = 0.5 * (nx * width / w + ny * height / h)
+      const lo = Math.max(0, depth - span), hi = depth + span
+      if (hi <= 0) continue
+      const mid = (lo + hi) / 2, step = (hi - lo) / Math.sqrt(12)
+      const shift = (trace(mid - step) + trace(mid + step)) / 2
       pixels[i] -= Math.sign(px) * nx * shift
       pixels[i + 1] -= Math.sign(py) * ny * shift
     }
