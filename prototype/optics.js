@@ -37,6 +37,14 @@ export function buildMap(width, height, radius, ior, thickness) {
   const reach = Math.hypot(tw, th) / 2
   const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
   const nodes = [a, b]
+  function paint(i, x, y, red, green, center) {
+    const right = i + 4 * (w - 1 - 2 * x)
+    const down = 4 * w * (h - 1 - 2 * y)
+    pixels[i] = pixels[i + down] = center + red
+    pixels[right] = pixels[right + down] = center - red
+    pixels[i + 1] = pixels[right + 1] = center + green
+    pixels[i + down + 1] = pixels[right + down + 1] = center - green
+  }
   for (let y = 0; y < h / 2; y++) {
     const py = (y + 0.5) * height / h - height / 2
     const dy = Math.abs(py) - height / 2 + r
@@ -44,14 +52,6 @@ export function buildMap(width, height, radius, ior, thickness) {
       const px = (x + 0.5) * width / w - width / 2
       const dx = Math.abs(px) - width / 2 + r
       const i = 4 * (y * w + x)
-      function paint(red, green, center) {
-        const right = i + 4 * (w - 1 - 2 * x)
-        const down = 4 * w * (h - 1 - 2 * y)
-        pixels[i] = pixels[i + down] = center + red
-        pixels[right] = pixels[right + down] = center - red
-        pixels[i + 1] = pixels[right + 1] = center + green
-        pixels[i + down + 1] = pixels[right + down + 1] = center - green
-      }
       // The remaining half-row only gets farther from the rim.
       if (Math.max(dx, dy) <= r - rim - reach && Math.max(dx, dy) <= 0) break
       const corner = Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2)
@@ -90,7 +90,7 @@ export function buildMap(width, height, radius, ior, thickness) {
           }
         }
         if (hits) {
-          paint(u / hits, v / hits, 127.5)
+          paint(i, x, y, u / hits, v / hits, 127.5)
           continue
         }
       }
@@ -104,7 +104,7 @@ export function buildMap(width, height, radius, ior, thickness) {
       const shift = (end - lo) / (hi - lo) * (lo === 0
         ? a * trace(end * a * a) + b * trace(end * b * b)
         : (trace(mid - step) + trace(mid + step)) / 2)
-      paint(px ? nx * shift : 0, py ? ny * shift : 0, nx && ny ? 127.5 : 128)
+      paint(i, x, y, px ? nx * shift : 0, py ? ny * shift : 0, nx && ny ? 127.5 : 128)
     }
   }
   return { w, h, pixels, scale: 2 * limit }
