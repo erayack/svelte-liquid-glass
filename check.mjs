@@ -15,7 +15,17 @@ try {
     const panels = Array.from(document.querySelectorAll('iframe'))
     return panels.length === 6 && panels.every(p => p.contentWindow.shift && p.contentDocument.querySelector('.label'))
   })
-  await page.locator('input').press('ArrowRight')
+  const card = page.locator('.postcard')
+  await card.waitFor()
+  const clear = await card.evaluate(el => getComputedStyle(el).backgroundColor)
+  for (const name of ['frosted','tinted','clear']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    const color = await card.evaluate(el => getComputedStyle(el).backgroundColor)
+    assert.equal(color === clear, name === 'clear')
+  }
+  await page.getByRole('button', {name: 'Save place'}).click()
+  await page.getByRole('button', {name: 'Saved'}).waitFor()
+  await page.locator('#shift').press('ArrowRight')
   assert.ok(await page.evaluate(() => Array.from(document.querySelectorAll('iframe')).every(p =>
     p.contentDocument.querySelector('.field').style.transform === 'translateX(-1px)')))
   await page.goto(base + '?engine=prototype&n=10')

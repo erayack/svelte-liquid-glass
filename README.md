@@ -1,55 +1,40 @@
-# Svelte glass lab
+# Svelte Liquid Glass
 
-Standalone Svelte 5 research playground, not a published package. The original prototype lives in `prototype/` and imports no runtime packages. The competing libraries and React are dev dependencies of the lab only.
+The private workspace contains a standalone [Svelte 5 library](library/README.md), a material playground, and a renderer comparison lab. Only `library/` is packable for distribution. React and the comparison engines are dev dependencies of the lab, never dependencies of the library.
 
-![Six renderer comparison](results/playground.png)
+![Liquid Glass playground](results/materials.png)
 
-## Reproduce
+## Develop and verify
 
-Use Node 22.12+ and `npm ci`, then `npm run dev`. Drag **Move backdrop** to see whether the glass follows the stripes. Click a renderer name to view it in isolation. The comparison grid is for visual inspection, not measurement: all six frames run concurrently there.
+Use Node 22.12+ and npm from this directory:
 
 ```sh
-npx playwright install chromium  # or export CHROME_PATH pointing to a Chromium executable
-npm test                         # pure optical math
-npm run check                    # tests, build, browser integration
-npm run bench                    # production build, isolated cases; overwrites results/run.json
-ENGINE=prototype COUNTS=1,100 npm run bench  # results/prototype.json
+npm ci
+npx playwright install chromium firefox webkit
+npm run dev           # material playground and renderer comparison
+npm test              # strict TypeScript build, optics and server-safe factories
+npm run check         # unit tests, native pointer and Chromium lab checks
+npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.1.0.tgz
+npm run test:kit      # pack, install locally, typecheck, build Kit, test three engines
+npm run verify        # all of the above; does not publish
 ```
 
-Use counts from 1, 10, 50, 100. Keep other heavy workloads idle when benchmarking. The lab is private; do not install this directory as a library.
+Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.1.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
 
-## Prototype
+The release check also bundles the installed ESM exports with esbuild (ES2022, minified) and enforces gzip limits of 3,000 bytes for glass, 1,500 for motion and 5,000 for the combined entry. These are consumer bundle budgets, not tarball sizes.
 
-```svelte
-<script>
-  import { glass } from './prototype/glass.js'
-</script>
+The SvelteKit fixture consumes an npm-installed tarball from its own node_modules. Playwright holds client scripts to capture server-rendered elements, verifies hydration preserves their identity, and exercises live backdrop changes, reactive updates, native clicks and keyboard activation, reduced motion, teardown and client navigation. Chromium also checks filter sharing and forced colors. Narrow viewports are not physical mobile GPU tests. Playwright WebKit is not a substitute for testing Safari on real hardware.
 
-<button {@attach glass({ radius: 24, thickness: 14, ior: 1.46, blur: 1.2 })}>
-  Continue
-</button>
+## Renderer lab
+
+Drag **Move backdrop** to compare the stripe patterns. Click a renderer name for an isolated scene. Use `?engine=prototype&motion` for a motion-only demo. The comparison grid is not a performance measurement: six frames run concurrently.
+
+```sh
+npm run bench                              # overwrites results/run.json
+ENGINE=prototype COUNTS=1,100 npm run bench # overwrites results/prototype.json
 ```
 
-A rounded-rectangle signed distance calculation gives the inward normal. A circular bevel and Snell's law approximate a ray offset, capped for small surfaces. Only the bevel bends; foreground DOM stays sharp. The generated map is bounded to 512 pixels per axis. Live elements with matching dimensions and optical parameters share one SVG filter per root; the last release removes it. The attachment observes border-box size and doesn't run an animation loop.
-
-**Limitations:** Chromium is selected conservatively using a UA and CSS syntax check, not a rendering proof. Other browsers get a CSS blur approximation. Safari, Firefox, mobile, SSR/hydration, strict CSP, arbitrary shapes and nested backdrop roots are not verified. Inline styles override radius, background color, box shadow and backdrop filtering while mounted. The effect needs a non-opaque host. There is no WebGL backend, dispersion, fusion or production API yet.
-
-### Optional motion
-
-Choose **Try glass motion** (`?engine=prototype&motion`). Only this example loads the separate motion module; the six benchmark scenes stay static.
-
-```svelte
-<script>
-  import { glass } from './prototype/glass.js'
-  import { motion } from './prototype/motion.js'
-</script>
-
-<button type="button" style="padding:0;border:0;background:transparent" {@attach motion({ lift: 6, press: 2 })}>
-  <span data-motion-surface style="display:block;padding:1rem;pointer-events:none" {@attach glass()}>Continue</span>
-</button>
-```
-
-The button keeps its native hit area and focus while its non-interactive child moves. Distances are CSS pixels. The spring owns CSS translate during displacement, sleeps at rest and resets when reduced motion is requested. Without a marked direct child, motion moves the host itself and limits travel near vertical edges. That approximation can still lose pointer hits on transformed, clipped or rounded controls; use the stable host for buttons.
+Use counts from 1, 10, 50, 100. Keep other heavy workloads idle. The historical measurements below predate the TypeScript package and do not describe the current build.
 
 ## First measurements
 

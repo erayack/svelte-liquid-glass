@@ -1,3 +1,12 @@
+import type { Attachment } from 'svelte/attachments'
+
+export interface MotionOptions {
+  /** Lift on hover in CSS pixels. Default: 6. */
+  lift?: number
+  /** Depth on press in CSS pixels. Default: 2. */
+  press?: number
+}
+
 /**
  * Hover lift and press depth in CSS pixels. Owns translate while displaced.
  * For controls, keep the hit box fixed and mark a non-interactive block child:
@@ -6,28 +15,28 @@
  * </button>
  * Without a surface the host moves, limiting travel near its vertical edges.
  * Use the fixed host for transformed, clipped or non-rectangular hit regions.
- * @param {{lift?: number, press?: number}} options
- * @returns {import('svelte/attachments').Attachment<HTMLElement>}
  */
-export function motion(options = {}) {
+export function motion(options: MotionOptions = {}): Attachment<HTMLElement> {
   const { lift = 6, press = 2 } = options
   if (![lift, press].every(n => Number.isFinite(n) && n >= 0 && n <= 1e4)) {
     throw new RangeError('Motion distances must be between 0 and 10000 px')
   }
   return node => {
     if ((!lift && !press) || !('translate' in node.style)) return
-    const surface = node.querySelector(':scope > [data-motion-surface]') ?? node
+    const surface = node.querySelector<HTMLElement>(':scope > [data-motion-surface]') ?? node
     const style = surface.style
-    const win = node.ownerDocument.defaultView
+    const view = node.ownerDocument.defaultView
+    if (!view) return
+    const win = view
     const media = win.matchMedia('(prefers-reduced-motion: reduce)')
-    let y = 0, velocity = 0, target = 0, last, frame = null
-    let restore, x, top, z, displayed = 0
+    let y = 0, velocity = 0, target = 0, last = 0, frame: number | null = null
+    let restore: (() => void) | undefined, x: string, top: string, z: string, displayed = 0
 
     function render() {
       displayed = y
       if (!y) {
         restore?.()
-        restore = null
+        restore = undefined
         return
       }
       if (!restore) {
@@ -41,7 +50,7 @@ export function motion(options = {}) {
         `${x} calc(${top} + ${y}px) ${z}`, 'important')
     }
 
-    function advance(now) {
+    function advance(now: number) {
       if (now <= last) return
       // Time in spring units (32 rad/s); velocity in px per unit.
       const dt = (now - last) * 0.032
@@ -54,7 +63,7 @@ export function motion(options = {}) {
       velocity = (velocity - drift) * decay
     }
 
-    function tick(now) {
+    function tick(now: number) {
       advance(now)
       if (Math.abs(target - y) + Math.abs(velocity) < 0.00001) {
         y = target
@@ -64,9 +73,9 @@ export function motion(options = {}) {
       render()
     }
 
-    function destination(event) {
+    function destination(event: PointerEvent) {
       if (event.pointerType === 'touch' && event.type !== 'pointerdown') return 0
-      const desired = targets[event.type] ?? 0
+      const desired = targets[event.type as keyof typeof targets] ?? 0
       if (!desired || surface !== node) return desired
 
       // Keep a stationary pointer inside the moving rectangle. Measure the
@@ -83,15 +92,15 @@ export function motion(options = {}) {
       return desired
     }
 
-    function change(event) {
+    function change(event: PointerEvent) {
       if (event.isPrimary === false) return
       if ((event.type === 'pointerdown' || event.type === 'pointerup') && event.button !== 0) return
       const next = destination(event)
       if (next === target) return
       const now = event.timeStamp
       if (frame !== null) advance(now)
-      if (!target) win.addEventListener('blur', change)
-      if (!next) win.removeEventListener('blur', change)
+      if (!target) win.addEventListener('blur', reset)
+      if (!next) win.removeEventListener('blur', reset)
       target = next
       if (target === y && velocity === 0) {
         stop()
@@ -107,16 +116,20 @@ export function motion(options = {}) {
       render()
     }
 
-    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0 }
-    function disable() {
+    function reset() {
       y = velocity = target = 0
       stop()
-      win.removeEventListener('blur', change)
-      for (const type in targets) node.removeEventListener(type, change)
+      win.removeEventListener('blur', reset)
+    }
+    const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0 }
+    const types = Object.keys(targets) as (keyof typeof targets)[]
+    function disable() {
+      reset()
+      for (const type of types) node.removeEventListener(type, change)
     }
     function sync() {
       if (media.matches) return disable()
-      for (const type in targets) node.addEventListener(type, change)
+      for (const type of types) node.addEventListener(type, change)
     }
     sync()
     media.addEventListener('change', sync)

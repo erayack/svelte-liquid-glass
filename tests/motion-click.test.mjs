@@ -1,10 +1,10 @@
-// CHROME_PATH=... node --test prototype/motion-click.test.mjs
+// CHROME_PATH=... node --test tests/motion-click.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
-const source = await readFile(new URL('./motion.js', import.meta.url))
+const source = await readFile(new URL('../library/dist/motion.js', import.meta.url))
 for (const child of [false, true]) {
   test(`native button activation with ${child ? 'stable host' : 'direct motion'}`, async t => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })

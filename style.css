@@ -1,9 +1,14 @@
 * {box-sizing:border-box}
-body {margin:0;background:#11141a;color:#f0f2fa;font:16px system-ui}
-main {max-width:1240px;margin:auto;padding:5vw 4vw}
-header {display:flex;align-items:center;justify-content:space-between;gap:1rem}
-h1 {font-size:clamp(36px,6vw,68px);letter-spacing:-.06em;margin:4px 0}
-small {color:#a7f5cf;letter-spacing:.14em}
+html {color-scheme:dark;accent-color:#adc2ff}
+body {margin:0;background:#101217;color:#f0f2fa;font:16px system-ui}
+main {max-width:1240px;margin:auto;padding:clamp(20px,4vw,52px) 4vw}
+header {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:22px}
+#compare {margin:68px 0 0;border-top:1px solid #30343f;padding-top:40px}
+h2 {margin:0;font-size:32px;letter-spacing:-.04em}
+header a {font-size:14px;color:#bcc9e4}
+:focus-visible {outline:3px solid #b2d1ff;outline-offset:4px}
+h1 {font-size:clamp(36px,6vw,68px);letter-spacing:-.045em;font-weight:600;margin:4px 0}
+small {color:#acbde9;letter-spacing:.14em;font-size:11px;font-weight:600}
 p,label {color:#adb7c9;line-height:1.6}
 select {font:inherit;color:white;background:#232934;border:1px solid #454d5a;border-radius:8px;padding:7px;margin-left:8px}
 section {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:36px}

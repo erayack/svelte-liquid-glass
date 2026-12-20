@@ -1,6 +1,6 @@
 // A circular bevel joins the flat center tangentially. Evaluate the normal
 // of the rounded rectangle and trace a perpendicular ray through that bevel.
-export function buildMap(width, height, radius, ior, thickness) {
+export function buildMap(width: number, height: number, radius: number, ior: number, thickness: number) {
   const density = Math.min(1, 512 / Math.max(width, height))
   const w = Math.max(1, Math.round(width * density))
   const h = Math.max(1, Math.round(height * density))
@@ -20,13 +20,13 @@ export function buildMap(width, height, radius, ior, thickness) {
     range = Math.max(range, z * slope(Math.sqrt(1 - cosine * cosine), cosine))
   }
   const limit = Math.min(range, width / 4, height / 4)
-  function slope(sine, cosine) {
+  function slope(sine: number, cosine: number) {
     const transmitted = sine * inverseIndex
     const normal = Math.sqrt(1 - transmitted * transmitted)
     // tan(incident - transmitted) from the two unit directions.
     return sine * (normal - cosine * inverseIndex) / (cosine * normal + sine * transmitted)
   }
-  function trace(depth) {
+  function trace(depth: number) {
     if (!limit || depth >= rim) return 0
     const sine = 1 - depth / rim
     const cosine = Math.sqrt(1 - sine * sine)
@@ -38,7 +38,7 @@ export function buildMap(width, height, radius, ior, thickness) {
   const reach = Math.hypot(tw, th) / 2
   const a = 0.5 - 1 / Math.sqrt(12), b = 1 - a
   const nodes = [a, b]
-  function paint(i, x, y, red, green, center) {
+  function paint(i: number, x: number, y: number, red: number, green: number, center: number) {
     const right = i + 4 * (w - 1 - 2 * x)
     const down = 4 * w * (h - 1 - 2 * y)
     pixels[i] = pixels[i + down] = center + red
@@ -46,11 +46,11 @@ export function buildMap(width, height, radius, ior, thickness) {
     pixels[i + 1] = pixels[right + 1] = center + green
     pixels[i + down + 1] = pixels[right + down + 1] = center - green
   }
-  const horizontal = []
+  const horizontal: number[] = []
   for (let y = 0; y < h / 2; y++) {
     const topDepth = (y + 0.5) * th
     const dy = r - topDepth
-    let verticalShift
+    let verticalShift: number | undefined
     for (let x = 0; x < w / 2; x++) {
       const leftDepth = (x + 0.5) * tw
       const dx = r - leftDepth

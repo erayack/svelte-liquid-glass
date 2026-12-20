@@ -9,7 +9,7 @@ const id = query.get('engine')
 const target = document.querySelector('#app')
 const engines = {
   css: 'CSS blur',
-  prototype: 'Prototype · shared SVG',
+  prototype: 'Svelte Liquid Glass',
   surdeddd: 'Surdeddd · SVG',
   shulya: 'Shulya · action',
   crqch: 'crqch · GlassCard',
@@ -30,10 +30,10 @@ async function run() {
   }
   if (id === 'react') action = (await import('./react.js')).default
   const attach = id === 'prototype'
-    ? (await import('./prototype/glass.js')).glass()
+    ? (await import('./library/src/glass.ts')).glass()
     : fromAction(action)
   const move = id === 'prototype' && query.has('motion')
-    ? (await import('./prototype/motion.js')).motion()
+    ? (await import('./library/src/motion.ts')).motion()
     : null
   const scene = mount(Scene, {target, props: {id, attach, Card, move}})
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))

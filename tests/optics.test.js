@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildMap } from './optics.js'
+import { buildMap } from '../library/dist/optics.js'
 
 test('flat center, mirrored rim, undistorted tangent', () => {
   const {w, h, pixels} = buildMap(120,72,24,1.46,14)
