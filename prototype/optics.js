@@ -9,24 +9,26 @@ export function buildMap(width, height, radius, ior, thickness) {
   const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
   // Over each incidence interval height falls and bend grows. Opposite
   // endpoints bound their product; also cap travel on small surfaces.
-  const degree = Math.PI / 180
   let range = 0
-  for (let j = 0; j < 90; j++) {
-    const angle = (j + 1) * degree
-    const z = thickness - rim + rim * Math.cos(j * degree)
-    range = Math.max(range, z * Math.tan(angle - Math.asin(Math.sin(angle) / ior)))
+  const slices = 128
+  for (let j = 0; j < slices && ior > 1; j++) {
+    const cosine = j / slices
+    const z = thickness - rim + rim * (j + 1) / slices
+    range = Math.max(range, z * slope(Math.sqrt(1 - cosine * cosine), cosine))
   }
   const limit = Math.min(range, width / 4, height / 4)
-  function trace(depth) {
-    if (!limit || ior === 1 || depth >= rim) return 0
-    const sine = 1 - depth / rim
-    const cosine = Math.sqrt(1 - sine * sine)
+  function slope(sine, cosine) {
     const transmitted = sine / ior
     const normal = Math.sqrt(1 - transmitted * transmitted)
     // tan(incident - transmitted) from the two unit directions.
-    const slope = (sine * normal - cosine * transmitted) / (cosine * normal + sine * transmitted)
+    return (sine * normal - cosine * transmitted) / (cosine * normal + sine * transmitted)
+  }
+  function trace(depth) {
+    if (!limit || depth >= rim) return 0
+    const sine = 1 - depth / rim
+    const cosine = Math.sqrt(1 - sine * sine)
     const heightAtRay = thickness - rim * (1 - cosine)
-    return 127.5 * Math.min(1, heightAtRay * slope / limit)
+    return 127.5 * Math.min(1, heightAtRay * slope(sine, cosine) / limit)
   }
   const tw = width / w, th = height / h
   const reach = Math.hypot(tw, th) / 2
