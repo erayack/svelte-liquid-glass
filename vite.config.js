@@ -1,3 +1,9 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-export default defineConfig({ plugins: [svelte()] })
+import { fileURLToPath } from 'node:url'
+
+export default defineConfig({
+  plugins: [svelte()],
+  // Run the same Svelte files that the gallery offers for copying.
+  resolve: { alias: { 'svelte-liquid-glass': fileURLToPath(new URL('./library/src/index.ts', import.meta.url)) } }
+})

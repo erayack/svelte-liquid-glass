@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkGallery } from './tests/gallery.mjs'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 let browser
@@ -15,6 +16,7 @@ try {
     const panels = Array.from(document.querySelectorAll('iframe'))
     return panels.length === 6 && panels.every(p => p.contentWindow.shift && p.contentDocument.querySelector('.label'))
   })
+  await checkGallery(page)
   const card = page.locator('.postcard')
   await card.waitFor()
   const clear = await card.evaluate(el => getComputedStyle(el).backgroundColor)

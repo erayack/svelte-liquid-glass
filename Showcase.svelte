@@ -51,13 +51,13 @@
   button { cursor:pointer; font:inherit; border:0; background:none; padding:0; border-radius:30px }
   .save span { min-width:125px; justify-content:center; gap:9px; background:#fff; color:#202335; font-size:14px; padding:11px 16px; border-radius:30px }
   .settings { flex-wrap:wrap; gap:20px 36px; padding:24px 0 18px }
-  .modes { padding:4px; background:#1c2029; border-radius:28px }
-  .modes button { padding:9px 18px; font-size:14px; color:#c1c7da; text-transform:capitalize }
-  .modes button[aria-pressed=true] { background:#e6ecff; color:#171b26 }
+  .modes { padding:4px; background:#eff1f5; border-radius:28px }
+  .modes button { padding:9px 18px; font-size:14px; color:#525969; text-transform:capitalize }
+  .modes button[aria-pressed=true] { background:white; color:#171b26; box-shadow:0 1px 5px #17243a22 }
   label { gap:12px; font-size:14px; flex:1; justify-content:space-between }
   input { flex:1; max-width:220px; min-width:90px; width:100%; }
-  output { font-variant-numeric:tabular-nums; color:#eef1ff; min-width:38px }
-  code { display:block; user-select:all; padding:18px 22px; color:#c8d4fd; background:#181c24; border-radius:14px; font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
+  output { font-variant-numeric:tabular-nums; color:#171b26; min-width:38px }
+  code { display:block; user-select:all; padding:18px 22px; color:#354269; background:#f5f6fa; border-radius:14px; font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
   @media (max-width:600px) {
     .modes { width:100% }
     .modes button { flex:1; padding-inline:4px }

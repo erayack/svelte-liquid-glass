@@ -2,6 +2,14 @@
 
 The private workspace contains a standalone [Svelte 5 library](library/README.md), a material playground, and a renderer comparison lab. Only `library/` is packable for distribution. React and the comparison engines are dev dependencies of the lab, never dependencies of the library.
 
+![Live Svelte examples](results/gallery.png)
+
+## Component gallery
+
+The white playground opens with nine interactive examples. Filter by category, switch on **White backdrop** to remove the artwork, or open **Code** on any tile. The preview and copy button use the same standalone file from [examples/](examples/). Each imports the public `svelte-liquid-glass` package; the lab resolves this name to local TypeScript during development. The music player synthesizes its loops in the browser after you press play.
+
+Install the library tarball first, then copy a file into your Svelte 5 project. Glass needs some detail behind it to show refraction. The examples, artwork and clipboard tools are not part of the package.
+
 ![Liquid Glass playground](results/materials.png)
 
 ## Develop and verify
