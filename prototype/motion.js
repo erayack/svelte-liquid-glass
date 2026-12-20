@@ -59,20 +59,22 @@ export function motion(options = {}) {
       if (frame !== null) advance(now)
       target = next
       if (target === y && velocity === 0) {
-        if (frame !== null) win.cancelAnimationFrame(frame)
-        frame = null
-        render()
+        stop()
       } else if (frame === null) {
         last = now
         frame = win.requestAnimationFrame(tick)
       }
     }
 
-    function reset() {
+    function stop() {
       if (frame !== null) win.cancelAnimationFrame(frame)
       frame = null
-      y = velocity = target = 0
       render()
+    }
+
+    function reset() {
+      y = velocity = target = 0
+      stop()
     }
 
     const targets = { pointerenter: -lift, pointerdown: press, pointerup: -lift, pointerleave: 0, pointercancel: 0, blur: 0 }
