@@ -6,7 +6,7 @@ export function buildMap(width, height, radius, ior, thickness) {
   const h = Math.max(1, Math.round(height * density))
   const pixels = new Uint8ClampedArray(4 * w * h)
   const r = Math.min(radius, width / 2, height / 2)
-  const rim = Math.min(12, r || 12, width / 2, height / 2)
+  const rim = Math.min(thickness, 12, r || 12, width / 2, height / 2)
   // Limit the offset so very small surfaces can't sample past the center.
   const limit = Math.min(thickness, width / 4, height / 4)
   for (let y = 0; y < h; y++) {
@@ -25,7 +25,8 @@ export function buildMap(width, height, radius, ior, thickness) {
       const ny = corner ? Math.max(0, dy) / corner : Number(dy > dx)
       const sine = 1 - depth / rim
       const bend = Math.asin(sine) - Math.asin(sine / ior)
-      const shift = 127 * Math.min(1, Math.tan(bend))
+      const heightAtRay = thickness - rim * (1 - Math.sqrt(1 - sine * sine))
+      const shift = 127 * Math.min(1, heightAtRay * Math.tan(bend) / limit)
       pixels[i] -= Math.sign(px) * nx * shift
       pixels[i + 1] -= Math.sign(py) * ny * shift
     }
