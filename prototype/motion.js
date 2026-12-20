@@ -22,7 +22,7 @@ export function motion(options = {}) {
 
     function tick(now) {
       advance(Math.max(last, now))
-      if (Math.abs(target - y) + Math.abs(velocity) / 32 < 0.001) {
+      if (Math.abs(target - y) + Math.abs(velocity) / 32 < 0.00001) {
         y = target
         velocity = 0
         frame = null
