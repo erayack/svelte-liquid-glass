@@ -1,6 +1,6 @@
 # Svelte Liquid Glass
 
-[Live gallery](https://svelte-liquid-glass.pages.dev/) · [API documentation](library/README.md) · [Agent skill](.agents/skills/svelte-liquid-glass/SKILL.md)
+[Live gallery](https://svelte-liquid-glass.erayackgoz.workers.dev/) · [API documentation](library/README.md) · [Agent skill](.agents/skills/svelte-liquid-glass/SKILL.md)
 
 Typed glass materials and optional spring motion for Svelte 5.29+. No additional runtime dependencies. Chromium can refract live backgrounds; Firefox and WebKit use CSS blur and tint.
 
@@ -50,6 +50,10 @@ Install the tarball into a separate consumer with `npm install /absolute/path/to
 The release check also bundles the installed ESM exports with esbuild (ES2022, minified) and enforces gzip limits of 3,000 bytes for glass, 1,500 for motion and 5,000 for the combined entry. These are consumer bundle budgets, not tarball sizes.
 
 The SvelteKit fixture consumes an npm-installed tarball from its own node_modules. Playwright holds client scripts to capture server-rendered elements, verifies hydration preserves their identity, and exercises live backdrop changes, reactive updates, native clicks and keyboard activation, reduced motion, teardown and client navigation. Chromium also checks filter sharing and forced colors. Narrow viewports are not physical mobile GPU tests. Playwright WebKit is not a substitute for testing Safari on real hardware.
+
+## Deploy the gallery
+
+The live gallery uses Cloudflare Workers Static Assets. From the repository root, run `npm run build` followed by `npx wrangler@4 deploy --config wrangler.jsonc --no-autoconfig` with the appropriate Cloudflare account. This uploads only `dist/` and does not publish the npm package.
 
 ## Renderer lab
 

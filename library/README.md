@@ -1,6 +1,6 @@
 # svelte-liquid-glass
 
-[Interactive playground](https://svelte-liquid-glass.pages.dev/) · [Examples](https://github.com/erayack/svelte-liquid-glass/tree/main/examples) · [Agent skill](https://github.com/erayack/svelte-liquid-glass/blob/main/.agents/skills/svelte-liquid-glass/SKILL.md)
+[Interactive playground](https://svelte-liquid-glass.erayackgoz.workers.dev/) · [Examples](https://github.com/erayack/svelte-liquid-glass/tree/main/examples) · [Agent skill](https://github.com/erayack/svelte-liquid-glass/blob/main/.agents/skills/svelte-liquid-glass/SKILL.md)
 
 Glass materials and spring motion for **Svelte 5.29+**. ESM, typed, no runtime dependencies other than the Svelte peer. No stylesheet or wrapper is required for static glass.
 
