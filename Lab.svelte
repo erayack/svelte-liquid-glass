@@ -1,17 +1,11 @@
 <script>
+  import Compare from './Compare.svelte'
   let { engines } = $props()
   const pages = { examples:'Gallery', showcases:'Showcases', studio:'Studio', docs:'Docs', compare:'Compare' }
   let hash = $state(location.hash)
   let route = $derived(hash.slice(1).split('?')[0])
   let active = $derived(route === 'materials' ? 'studio' : Object.hasOwn(pages, route) ? route : 'examples')
   let background = $state('original')
-  let count = $state(1)
-  let offset = $state(0)
-  function move(event) {
-    offset = event.currentTarget.valueAsNumber
-    for (const panel of document.querySelectorAll('iframe')) panel.contentWindow.shift?.(offset)
-  }
-  const scene = engine => '?engine=' + engine + '&n=' + count
 </script>
 
 <svelte:window onhashchange={() => { hash = location.hash; window.scrollTo(0,0) }} />
@@ -27,26 +21,7 @@
     <a class="version" href="https://github.com/erayack/svelte-liquid-glass">GitHub ↗</a>
   </header>
   {#if active === 'compare'}
-    <header>
-      <h1>Renderer lab</h1>
-      <label>Surfaces per view
-        <select bind:value={count}>
-          {#each [1, 10, 50, 100] as n}<option value={n}>{n}</option>{/each}
-        </select>
-      </label>
-    </header>
-    <p>Compare the grid at the rim and the text at the center. Open a scene to test it in isolation.</p>
-    <label>Move backdrop <input id="shift" type="range" min="0" max="32" value={offset} oninput={move}> {offset}px</label>
-    <a href="?engine=prototype&motion">Try glass motion</a>
-    <section class="renderers" aria-label="Renderer comparisons">
-      {#each Object.entries(engines) as [engine, name]}
-        <article>
-          <a href={scene(engine)}>{name} ↗</a>
-          <iframe data-offset={offset} title={name} src={scene(engine)}></iframe>
-        </article>
-      {/each}
-    </section>
-    <a href="https://github.com/erayack/svelte-liquid-glass/blob/main/DEVELOPMENT.md">How to run the benchmarks ↗</a>
+    <Compare {engines} />
   {:else if active === 'studio'}
     <h1>Material studio</h1>
     <p>Move the lens over a scene, tune the material and copy the Svelte attachment.</p>
@@ -67,6 +42,6 @@
     <a href="/skills/svelte-liquid-glass/SKILL.md">Agent skill</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/scenes/credits.txt">Photography</a>
-    {#if import.meta.env.PROD}<a href="/licenses.md">Third-party licenses</a>{/if}
+    {#if import.meta.env.PROD}<a href="/licenses.md">Licenses</a>{/if}
   </footer>
 </main>

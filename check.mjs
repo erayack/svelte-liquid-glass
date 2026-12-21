@@ -14,8 +14,12 @@ try {
   await page.goto(base + '#compare')
   await page.waitForFunction(() => {
     const panels = Array.from(document.querySelectorAll('iframe'))
-    return panels.length === 6 && panels.every(p => p.contentWindow.shift && p.contentDocument.querySelector('.label'))
+    return panels.length === 2 && panels.every(p => p.contentWindow.shift && p.contentDocument.querySelector('.label'))
   })
+  assert.deepEqual(await page.locator('.renderers iframe').evaluateAll(frames => frames.map(f => f.title)), ['CSS blur', 'Svelte Liquid Glass'])
+  const licenses = await (await page.request.get(base + 'licenses.md')).text()
+  assert.match(licenses, /^## svelte - /m)
+  assert.doesNotMatch(licenses, /^## (?:react|liquid-glass-react|@crqch\/|@shulya\/|@surdeddd\/)/m)
   await page.locator('#shift').press('ArrowRight')
   assert.ok(await page.evaluate(() => Array.from(document.querySelectorAll('iframe')).every(p =>
     p.contentDocument.querySelector('.field').style.transform === 'translateX(-1px)')))
@@ -135,7 +139,7 @@ try {
   await host.click()
   assert.equal(await face.evaluate(el => el.style.translate), '')
   assert.deepEqual(errors, [])
-  console.log('Six scenes, shared backdrop control, filter reuse, resize, partial teardown and remount passed')
+  console.log('CSS and glass scenes, shared backdrop control, filter reuse, resize, partial teardown and remount passed')
 } finally {
   await browser?.close()
   await server.close()

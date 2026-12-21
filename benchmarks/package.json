@@ -1,0 +1,19 @@
+{
+  "name": "svelte-glass-benchmarks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "bench": "npm run build && node bench.mjs"
+  },
+  "devDependencies": {
+    "@crqch/liquid-glass-svelte": "^0.2.0-alpha.0",
+    "@shulya/liquid-glass": "^1.1.7",
+    "@surdeddd/liquidglass": "^0.12.0",
+    "liquid-glass-react": "^1.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svelte": "^5.62.0"
+  }
+}

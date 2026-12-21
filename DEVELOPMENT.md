@@ -1,6 +1,6 @@
 # Development and benchmarks
 
-The npm package is built from `library/`. React and the comparison engines are dev dependencies of the lab, never dependencies of the library.
+The npm package is built from `library/`. The public gallery and tests use the root install. Only the optional `benchmarks/` package installs React and third-party glass renderers.
 
 ## Develop and verify
 
@@ -9,12 +9,12 @@ Use Node 22.12+ and npm from this directory:
 ```sh
 npm ci
 npx playwright install chromium firefox webkit
-npm run dev           # material playground and renderer comparison
+npm run dev           # gallery, studio and CSS vs. Svelte Liquid Glass
 npm test              # strict TypeScript build, optics and server-safe factories
 npm run check         # unit tests, native pointer and Chromium lab checks
 npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.2.0.tgz
 npm run test:kit      # pack, install locally, typecheck, build Kit, test three engines
-npm run verify        # all of the above; does not publish
+npm run verify        # check + test:kit; no benchmarks or publishing
 ```
 
 Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.2.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
@@ -29,11 +29,20 @@ The live gallery uses Cloudflare Workers Static Assets. From the repository root
 
 ## Renderer lab
 
+The public Compare page runs only CSS blur and Svelte Liquid Glass. To run all six renderers locally, first complete the root setup above, then run:
+
+```sh
+npm ci --prefix benchmarks
+npm run bench:dev                          # interactive local comparison
+```
+
+The local package shares Vite, Playwright and the scene code with the root. Its own lockfile, `benchmarks/dist/` and `benchmarks/results/` are separate from the published gallery and historical results.
+
 Drag **Move backdrop** to compare the stripe patterns. Click a renderer name for an isolated scene. Use `?engine=prototype&motion` for a motion-only demo. The comparison grid is not a performance measurement: six frames run concurrently.
 
 ```sh
-npm run bench                              # overwrites results/run.json
-ENGINE=prototype COUNTS=1,100 npm run bench # overwrites results/prototype.json
+npm run bench                              # writes benchmarks/results/run.json
+ENGINE=prototype COUNTS=1,100 npm run bench # writes benchmarks/results/prototype.json
 ```
 
 Use counts from 1, 10, 50, 100. Keep other heavy workloads idle. The historical measurements below predate the TypeScript package and do not describe the current build.
@@ -56,7 +65,7 @@ The prototype used one filter for 100 equal-size surfaces and no filter after te
 ### Protocol and caveats
 
 - Each case loads a fresh browser context with one engine, 120 × 72 slots, a gradient and vertical DOM stripes. For timing, JS translates the stripes 1 CSS pixel per animation frame. Skip five warm-up intervals, then record 60 rAF intervals. These are page scheduling metrics, not GPU time or proof of displayed frames. Two-frame mount timing excludes imports and is not proof of visual readiness.
-- For one surface, compare PNG bytes of the 80 × 40 interior at rest, then 400 ms after a 16 px shift. Check the paired `results/*.png` and `*-shift.png` images. Changed pixels don't prove accurate refraction (even CSS blur passes). Shulya's unchanged interior is specific to this transformed DOM fixture and default action configuration, not a claim about all its modes. One canvas remained after teardown in that case; a retained DOM node alone is not a leak diagnosis.
+- For one surface, compare PNG bytes of the 80 × 40 interior at rest, then 400 ms after a 16 px shift. Check the paired `benchmarks/results/*.png` and `*-shift.png` images. Changed pixels don't prove accurate refraction (even CSS blur passes). Shulya's unchanged interior is specific to this transformed DOM fixture and default action configuration, not a claim about all its modes. One canvas remained after teardown in that case; a retained DOM node alone is not a leak diagnosis.
 - These are practical presets, not optically equivalent shaders. Surdeddd uses `clear`, Shulya its default action with the label above its drawing layer, crqch uses `GlassCard` with `live` and tint 0.14, rdev uses its standard mode with radius 24 and no padding. Different costs include different work. No comparison of framework overhead or universal ranking is implied.
 
 ## Design references

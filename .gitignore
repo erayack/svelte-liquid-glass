@@ -3,4 +3,5 @@ dist/
 .svelte-kit/
 tests/kit/build/
 artifacts/
+benchmarks/results/
 *.tgz

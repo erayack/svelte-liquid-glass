@@ -44,12 +44,12 @@
       <summary>Optics & browser support</summary>
       <p>On eligible Chromium builds a displacement map bends backdrop pixels near the curved edge. Thickness controls the offset; the index of refraction sets the strength of bending. The content inside stays sharp.</p>
       <p>Firefox and WebKit use live CSS blur and tint, not identical refraction. Zero thickness or an index of 1 disables refraction. A restrictive image policy can block the map. Avoid opaque layers and ancestor filters that isolate the backdrop.</p>
-      <a href="#compare">Compare six renderers →</a>
+      <a href="#compare">Compare with CSS blur →</a>
     </details>
     <details>
       <summary>Performance & benchmarks</summary>
       <p>Matching geometries can share filters. Prefer stable sizes, avoid animating radius and blur continuously, and test scrolling on your target devices. Import just svelte-liquid-glass/glass or svelte-liquid-glass/motion when appropriate.</p>
-      <p>Run npm run bench in the repository for isolated frame intervals. The comparison grid runs six engines at once. Neither frame intervals nor desktop emulation measure mobile GPU time.</p>
+      <p>The optional local benchmark suite measures six renderers in isolation. Neither frame intervals nor desktop emulation measure mobile GPU time.</p>
       <a href="https://github.com/erayack/svelte-liquid-glass/blob/main/DEVELOPMENT.md">Benchmark protocol and historical results ↗</a>
     </details>
   </div>
