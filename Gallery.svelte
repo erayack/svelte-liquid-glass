@@ -45,7 +45,7 @@
     if (id === 'Navigation') return { plain: background !== 'original' }
     return {}
   }
-  let prompt = $derived('Integrate this ' + selected.title + ' example in my Svelte 5.29+ app. Install svelte-liquid-glass with the project package manager. Preserve native focus, keyboard and touch behavior, respect reduced motion and check contrast. Keep SSR enabled. Use a stable hit area for controls. Expect CSS blur on WebKit and Firefox. ' + selected.description + '\n\n' + selected.source)
+  let prompt = $derived('Integrate this ' + selected.title + ' example in my Svelte 5.29+ app. Install svelte-liquid-glass@^0.3.0 with the project package manager. Preserve native focus, keyboard and touch behavior, respect reduced motion and check contrast. Keep SSR enabled. Use a stable hit area for controls. Expect a CSS fallback on WebKit and Firefox. ' + selected.description + '\n\n' + selected.source)
 </script>
 
 {#snippet tile(item, large = false)}
@@ -158,6 +158,7 @@
     position: relative; display: grid; place-items: center; width: 100%; height: clamp(246px,21vw,320px);
     border-radius: 20px; isolation: isolate; box-shadow: inset 0 0 0 1px #20233607;
   }
+  .Glare {background: linear-gradient(110deg,#13313d5c,#14354c36),url(/scenes/hills.webp) center/cover}
   .Dispersion { background: radial-gradient(ellipse at 36% 40%, #2a2a31, #09090b 68%) }
   .Button {
     background: radial-gradient(ellipse 42% 85% at 18% 94%,#ffe2e6,#ff9eac 63%,#ff678d 73%,transparent 74%),

@@ -1,5 +1,5 @@
 <script>
-  import { glass, motion } from 'svelte-liquid-glass'
+  import { glass, glare, motion } from 'svelte-liquid-glass'
 
   const apps = [
     ['Mail', '#197df5', 'M3 5h18v14H3z M3 6l9 7 9-7'],
@@ -10,7 +10,7 @@
   let active = $state('Mail')
 </script>
 
-<div role="group" aria-label="Active app" {@attach glass({ radius: 26, tint: '#ffffff55' })}>
+<div role="group" aria-label="Active app" {@attach glass({ radius: 26, tint: '#ffffff55' })} {@attach glare()}>
   {#each apps as [name, color, path]}
     <button type="button" aria-label={name} aria-pressed={active === name}
       onclick={() => active = name} {@attach motion({ lift: 9 })}>

@@ -1,11 +1,11 @@
 <script>
-  import { glass, motion } from 'svelte-liquid-glass'
+  import { glass, glare, motion } from 'svelte-liquid-glass'
 
   let liked = $state(false)
 </script>
 
 <button type="button" aria-pressed={liked} onclick={() => liked = !liked}
-  {@attach motion({ lift: 5, press: 2 })}>
+  {@attach motion({ lift: 5, press: 2 })} {@attach glare()}>
   <span data-motion-surface {@attach glass({ radius: 36, tint: '#ffffff5c' })}>
     <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"
       fill={liked ? '#e12859' : 'none'} stroke={liked ? '#e12859' : 'currentColor'}

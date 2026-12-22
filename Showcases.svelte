@@ -1,5 +1,5 @@
 <script>
-  import { glass } from 'svelte-liquid-glass'
+  import { glass, glare } from 'svelte-liquid-glass'
   import Player from './examples/Player.svelte'
   import Weather from './examples/Weather.svelte'
   import Wallet from './examples/Wallet.svelte'
@@ -44,7 +44,7 @@
 
 <div class={{scene:true, travel:app === 0}} style:background-image={'linear-gradient(#14203808,#07153277),url(/scenes/' + scene + '.webp)'}>
   {#if app === 0}
-    <div class="travel-card" {@attach panel}>
+    <div class="travel-card" {@attach panel} {@attach glare({ intensity: 0.48 })}>
       <small>0{trip + 1} / 03 &nbsp; · &nbsp; {place[2]}</small>
       <h2>{place[1]}</h2>
       {#if itinerary}

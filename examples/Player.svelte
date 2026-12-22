@@ -1,6 +1,6 @@
 <script>
   import { onDestroy } from 'svelte'
-  import { glass } from 'svelte-liquid-glass'
+  import { glass, glare } from 'svelte-liquid-glass'
 
   // Generate short, original loops locally. No audio files or network calls.
   const tracks = [
@@ -57,7 +57,7 @@
   onDestroy(() => { stop(); audio?.close() })
 </script>
 
-<div class="player" {@attach glass({ radius: 26, tint: '#ffffff85', blur: 9 })}>
+<div class="player" {@attach glass({ radius: 26, tint: '#ffffff85', blur: 9 })} {@attach glare({ intensity: 0.55 })}>
   <div class="cover" style:--hue={track.hue}></div>
   <div>
     <strong aria-live="polite">{error ? 'Audio unavailable' : track.name}</strong>

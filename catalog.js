@@ -2,7 +2,8 @@ const components = import.meta.glob('./examples/*.svelte', { eager: true, import
 const sources = import.meta.glob('./examples/*.svelte', { eager: true, query: '?raw', import: 'default' })
 
 export const items = [
-  ['Dispersion', 'Prismatic glass', 'Widgets', 'Requires svelte-liquid-glass 0.2.0+. Tap Home to compare RGB dispersion with single-pass refraction in Chromium.'],
+  ['Glare', 'Directional glare', 'Widgets', 'Hover near a rim, then click to compare with the reflection off. Touch and reduced motion suppress glare.'],
+  ['Dispersion', 'Prismatic glass', 'Widgets', 'Tap Home to compare RGB dispersion with single-pass refraction in Chromium.'],
   ['Flight', 'Flight tracker', 'Widgets', 'Tap the ticket to show its gate and seat.'],
   ['Button', 'Like button', 'Controls', 'Move the surface without moving the hit area.'],
   ['Camera', 'Camera toolbar', 'Media', 'Zoom, change to monochrome or load your own photo.'],

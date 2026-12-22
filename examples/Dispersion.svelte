@@ -1,6 +1,6 @@
 <script>
   import { glass } from 'svelte-liquid-glass'
-  // Requires svelte-liquid-glass 0.2.0+. The library defaults to single-pass.
+  // Set dispersion above zero to opt into three passes.
   let split = $state(true)
   let fallback = $state('Loading…')
 
@@ -14,7 +14,7 @@
         return
       }
       const filter = node.getRootNode().getElementById(id)
-      fallback = split && !filter?.querySelector('feBlend') ? 'Needs 0.2.0+' : ''
+      fallback = split && !filter?.querySelector('feBlend') ? 'Split unavailable' : ''
     }
     const observer = new MutationObserver(inspect)
     observer.observe(node, { attributes: true, attributeFilter: ['style'] })

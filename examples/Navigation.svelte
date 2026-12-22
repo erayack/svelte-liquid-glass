@@ -1,6 +1,6 @@
 <script>
   let { plain = false } = $props()
-  import { glass } from 'svelte-liquid-glass'
+  import { glass, glare } from 'svelte-liquid-glass'
 
   const stops = [
     ['Alps', '#969cec', '#d9edff'],
@@ -26,7 +26,7 @@
       </div>
     {/each}
   </div>
-  <nav aria-label="Jump to destination" {@attach glass({ radius: 32, tint: '#ffffff6e' })}>
+  <nav aria-label="Jump to destination" {@attach glass({ radius: 32, tint: '#ffffff6e' })} {@attach glare({ intensity: 0.55 })}>
     {#each stops as [name], index}
       <button type="button" aria-current={current === index ? 'location' : undefined}
         onclick={() => select(index)}>{name}</button>
