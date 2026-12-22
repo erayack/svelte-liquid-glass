@@ -9,9 +9,9 @@ export interface GlassOptions {
   radius?: number
   /** Refractive index, at least 1. Default: 1.46. */
   ior?: number
-  /** Optical thickness in CSS pixels. Default: 14. */
+  /** Optical thickness in CSS pixels. Default: 28 for clear, 14 otherwise. */
   thickness?: number
-  /** Non-negative blur in CSS pixels. Also overrides the fallback blur. */
+  /** Non-negative blur in CSS pixels. Clear defaults to 0.6 (5 on CSS fallback). Use 0 for a sharp, unsmoothed lens. */
   blur?: number
   /** Non-negative color multiplier. Default: 1.3. */
   saturation?: number
@@ -22,7 +22,7 @@ export interface GlassOptions {
 }
 
 const materials = {
-  clear: { blur: 1.2, tint: 'rgb(255 255 255 / 10%)' },
+  clear: { blur: 0.6, tint: 'rgb(255 255 255 / 10%)' },
   frosted: { blur: 12, tint: 'rgb(244 249 255 / 31%)' },
   tinted: { blur: 6, tint: 'rgb(19 28 53 / 52%)' }
 }
@@ -37,12 +37,12 @@ interface Filter {
 const roots = new WeakMap<Node, Map<string, Filter>>()
 let nextId = 0
 
-function acquire(node: HTMLElement, width: number, height: number, radius: number, ior: number, thickness: number, dispersion: number) {
+function acquire(node: HTMLElement, width: number, height: number, radius: number, ior: number, thickness: number, dispersion: number, smooth: boolean) {
   const doc = node.ownerDocument
   const root = node.getRootNode() as Document | ShadowRoot
   const pool = roots.get(root) ?? new Map<string, Filter>()
   roots.set(root, pool)
-  const key = [width, height, radius, ior, thickness, dispersion].join(':')
+  const key = [width, height, radius, ior, thickness, dispersion, smooth].join(':')
   let entry = pool.get(key)
   if (!entry) {
     const canvas = doc.createElement('canvas')
@@ -84,6 +84,15 @@ function acquire(node: HTMLElement, width: number, height: number, radius: numbe
         svg('feBlend', { mode: 'lighten', in: 'rg', in2: 'blue' })
       )
     }
+    // Keep the center unfiltered. Only the displaced rim needs smoothing.
+    if (smooth) {
+      filter.append(
+        svg('feGaussianBlur', { stdDeviation: 0.85, result: 'soft' }),
+        svg('feColorMatrix', { in: 'map', result: 'core', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 -1 0 1' }),
+        svg('feComposite', { in: 'SourceGraphic', in2: 'core', operator: 'in' }),
+        svg('feComposite', { in2: 'soft' })
+      )
+    }
     container.append(filter)
     const host = 'body' in root ? root.body : root
     host.append(container)
@@ -110,11 +119,14 @@ export function createMaterial(defaults: GlassOptions) {
 
 /** Apply a material to an existing HTML element. Never wraps or copies its children. */
 export function glass(options: GlassOptions = {}): Attachment<HTMLElement> {
-  const { material = 'clear', radius = 24, ior = 1.46, thickness = 14, saturation = 1.3, dispersion = 0 } = options
+  const { material = 'clear', radius = 24, ior = 1.46, thickness = material === 'clear' ? 28 : 14, saturation = 1.3, dispersion = 0 } = options
   if (!Object.hasOwn(materials, material)) throw new RangeError('Unknown glass material')
   const { blur = materials[material].blur, tint = materials[material].tint } = options
   if (![radius, ior, thickness, blur, saturation, dispersion].every(Number.isFinite) ||
       ior < 1 || dispersion < 0 || dispersion > 1 || Math.min(radius, thickness, blur, saturation) < 0) throw new RangeError('Invalid optical parameters')
+  // Subpixel CSS blur can snap to zero at low resolution. Smooth the rim
+  // in that range, but respect an explicit zero and the RGB split.
+  const smooth = !dispersion && blur > 0 && blur < 0.8
   const fallbackBlur = options.blur ?? Math.max(5, blur)
   return node => {
     const win = node.ownerDocument.defaultView
@@ -139,7 +151,7 @@ export function glass(options: GlassOptions = {}): Attachment<HTMLElement> {
     let observer: ResizeObserver | undefined
     function refresh() {
       const w = node.offsetWidth, h = node.offsetHeight
-      const next = w && h && node.isConnected ? acquire(node, w, h, radius, ior, thickness, dispersion) : undefined
+      const next = w && h && node.isConnected ? acquire(node, w, h, radius, ior, thickness, dispersion, smooth) : undefined
       set(property, next ? `url("#${next.id}") blur(${blur}px) saturate(${saturation})` : fallback)
       current?.release()
       current = next

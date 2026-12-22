@@ -9,7 +9,7 @@
     "build": "vite build",
     "bench": "npm run bench --prefix benchmarks",
     "bench:dev": "npm run dev --prefix benchmarks",
-    "check": "npm test && node --test tests/motion-click.test.mjs && npm run build && node check.mjs",
+    "check": "npm test && node --test tests/motion-click.test.mjs tests/v03-raster.test.mjs && npm run build && node check.mjs",
     "pack:lib": "node tests/pack.mjs",
     "test:kit": "npm run pack:lib && cd tests/kit && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vite build && node ../browsers.mjs",
     "verify": "npm run check && npm run test:kit"
