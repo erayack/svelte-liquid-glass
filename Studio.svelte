@@ -14,10 +14,11 @@
   const controls = [
     ['radius','Radius',0,96,1,'px'], ['thickness','Thickness',0,36,1,'px'],
     ['ior','Refraction',1,2.4,.01,''], ['blur','Blur',0,24,.1,'px'],
-    ['dispersion','Dispersion',0,1,.01,''],
     ['saturation','Saturation',0,3,.05,'×'], ['opacity','Tint strength',0,100,1,'%'],
     ['width','Width',160,560,1,'px'], ['height','Height',130,380,1,'px']
   ]
+  const defaultSplit = 0.22
+  let lastSplit = defaultSplit
   const effects = [
     ['intensity','Intensity',0,100,1,'%'],
     ['lift','Hover lift',0,24,1,'px'],
@@ -34,7 +35,7 @@
       if (q.has(key)) opts[key] = q.get(key) === 'true'
       else if (q.has('x')) opts[key] = false // Older shared surfaces had neither effect.
     }
-    for (const [key,, min, max] of [...controls, ...effects, ['x','',0,1], ['y','',0,1]]) {
+    for (const [key,, min, max] of [...controls, ...effects, ['dispersion','',0,1], ['x','',0,1], ['y','',0,1]]) {
       const value = Number(q.get(key))
       if (q.has(key) && value >= min && value <= max) opts[key] = value
     }
@@ -92,6 +93,12 @@
     return () => observer.disconnect()
   })
 
+  // Keep the numeric URL option as the single source of truth for older links.
+  function setSplit(value) {
+    if (state.dispersion > 0) lastSplit = state.dispersion
+    state.dispersion = value
+  }
+
   function start(event) {
     if (!event.isPrimary || event.button !== 0) return
     host.setPointerCapture(event.pointerId)
@@ -116,7 +123,7 @@
 <div class="tools">
   <Backdrop bind:value={background} />
   <div class="buttons">
-    <button onclick={() => { state = { ...defaults }; background = 'original'; enabled = true }}>Reset</button>
+    <button onclick={() => { state = { ...defaults }; lastSplit = defaultSplit; background = 'original'; enabled = true }}>Reset</button>
     <Copy text={url} label="Share settings" />
   </div>
 </div>
@@ -161,6 +168,29 @@
       </label>
     {/each}
     <label>Tint <input type="color" bind:value={state.tint} /><output>{state.tint}</output></label>
+    <label class="switch">
+      <span class="rgb">RGB split
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="6" fill="#ed4759" />
+          <circle cx="13" cy="7" r="6" fill="#24bd80" />
+          <circle cx="19" cy="7" r="6" fill="#4285ff" />
+        </svg>
+      </span>
+      <input type="checkbox" role="switch" checked={state.dispersion > 0}
+        onchange={e => setSplit(e.currentTarget.checked ? lastSplit : 0)} />
+    </label>
+    <label>Dispersion
+      <input type="range" aria-label="Dispersion" min="0" max="1" step="0.01"
+        value={state.dispersion} oninput={e => setSplit(e.currentTarget.valueAsNumber)} />
+      <output>{Math.round(state.dispersion * 100)}%</output>
+    </label>
+    <small role="status">
+      {#if !enabled}Select After to see the glass and its effects.
+      {:else if state.thickness === 0 || state.ior === 1}Set thickness above 0 and refraction above 1 to see the split.
+      {:else if renderer !== 'SVG refraction'}RGB split requires SVG refraction. This view uses {renderer}.
+      {:else if !state.dispersion}Turn on RGB split to separate colors along the rim of the glass.
+      {:else}Drag the glass across a high-contrast edge to see the colors separate.{/if}
+    </small>
     {#each ['glare','motion'] as effect}
       <label class="switch">{effect === 'glare' ? 'Reflection' : 'Motion'}
         <input type="checkbox" role="switch" bind:checked={state[effect]} />
@@ -178,12 +208,6 @@
   <span>{enabled ? renderer : 'No effect'} · Drag the surface or use the arrow keys.</span>
   <Copy text={snippet} />
 </div>
-{#if options.dispersion}
-  <p>RGB dispersion splits colors near refracted edges.
-    {#if !enabled || renderer !== 'SVG refraction'}This preview is not refracting, so RGB splitting is not visible.{/if}
-    <a href="#docs">Installation details →</a>
-  </p>
-{/if}
 <pre>{snippet}</pre>
 
 <style>
@@ -212,7 +236,9 @@
   label { display:grid; align-items:center; grid-template-columns:100px minmax(0,1fr) 62px; font-size:14px; gap:5px }
   input { margin:0; width:100%; cursor:pointer }
   output { text-align:right; color:#272a38; font:12px ui-monospace,monospace }
-  p a { display:inline; color:#4658af }
+  .rgb {display:flex;align-items:center;gap:8px}
+  .rgb circle {mix-blend-mode:multiply}
+  small {font-size:13px;color:#535d68;line-height:1.45;min-height:2lh}
   pre { padding:20px; font-size:14px; background:#f5f6fa; color:#223256; border-radius:16px; overflow:auto }
   @media(max-width:830px) { .studio { grid-template-columns:minmax(0,1fr) } .preview {min-height:360px} }
 </style>
