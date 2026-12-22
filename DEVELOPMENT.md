@@ -12,14 +12,14 @@ npx playwright install chromium firefox webkit
 npm run dev           # gallery, studio and CSS vs. Svelte Liquid Glass
 npm test              # strict TypeScript build, optics and server-safe factories
 npm run check         # unit tests, native pointer and Chromium lab checks
-npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.2.0.tgz
+npm run pack:lib      # creates artifacts/svelte-liquid-glass-0.3.0.tgz
 npm run test:kit      # pack, install locally, typecheck, build Kit, test three engines
 npm run verify        # check + test:kit; no benchmarks or publishing
 ```
 
-Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.2.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
+Install the tarball into a separate consumer with `npm install /absolute/path/to/artifacts/svelte-liquid-glass-0.3.0.tgz`. The package has no framework adapters or stylesheets to register. See [library options, usage, and rendering limits](library/README.md). The private root is **not** the npm package.
 
-The release check also bundles the installed ESM exports with esbuild (ES2022, minified) and enforces gzip limits of 3,000 bytes for glass, 1,500 for motion and 5,000 for the combined entry. These are consumer bundle budgets, not tarball sizes.
+The release check also bundles the installed ESM exports with esbuild (ES2022, minified) and enforces gzip limits of 3,000 bytes for glass, 1,500 each for motion and glare, and 5,000 for the combined entry. These are consumer bundle budgets, not tarball sizes.
 
 The SvelteKit fixture consumes an npm-installed tarball from its own node_modules. Playwright holds client scripts to capture server-rendered elements, verifies hydration preserves their identity, and exercises live backdrop changes, reactive updates, native clicks and keyboard activation, reduced motion, teardown and client navigation. Chromium also checks filter sharing and forced colors. Narrow viewports are not physical mobile GPU tests. Playwright WebKit is not a substitute for testing Safari on real hardware.
 

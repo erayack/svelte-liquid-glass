@@ -10,7 +10,7 @@ function resource(path) {
   if (examples.has(path)) return read(examples.get(path))
   if (path === skill) return read('.agents/' + skill)
   if (path === 'llms.txt') return [
-    '# Svelte Liquid Glass', '', '> Glass and motion attachments for Svelte 5.29+. The examples are standalone, not library exports.',
+    '# Svelte Liquid Glass', '', '> Svelte Liquid Glass 0.3.0: glass(), glare() and motion() attachments for Svelte 5.29+. The examples are standalone, not library exports.',
     '', '## Documentation', '- [Guide and source](/llms-full.txt)', '- [Agent skill](/' + skill + ')',
     '', '## Examples', ...Array.from(examples, ([url, file]) => '- [' + file.slice(9) + '](/' + url + ')'), ''
   ].join('\n')

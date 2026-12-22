@@ -14,7 +14,12 @@
     <section>
       <div><h2>Install</h2><Copy text={install} label="Copy install" /></div>
       <pre>{install}</pre>
-      <p>RGB dispersion requires 0.2.0 or later. If npm installs 0.1.0, omit dispersion or build the preview with <code>npm run pack:lib</code> in this repository. Install <code>artifacts/svelte-liquid-glass-0.2.0.tgz</code> in your app.</p>
+      <section class="release">
+        <h3>What’s new in 0.3.0</h3>
+        <p>Clear glass bends more of the backdrop near its edges, with less blur in the center. Add <code>glare()</code> for a reflection that follows the pointer, even while the glass moves.</p>
+        <p>Upgrading? Set <code>thickness: 14, blur: 1.2</code> to keep the previous clear settings. The new defaults are 28 and 0.6. The rim shape has changed, so the pixels won’t be identical.</p>
+        <a href="#example/Glare">Try directional glare →</a>
+      </section>
       <p>Attach glass to a normal HTML element. Place an image, gradient or moving content behind it. Use createMaterial to share defaults and override them per element.</p>
       <div><h3>Panel.svelte</h3><Copy text={basic} /></div>
       <pre>{basic}</pre>
@@ -30,7 +35,9 @@
       <a href="#studio">Tune these settings in Studio →</a>
     </details>
     <details>
-      <summary>Motion & accessibility</summary>
+      <summary>Glare, motion & accessibility</summary>
+      <p>Attach <code>glare()</code> alongside <code>glass()</code> on a panel, or next to <code>motion()</code> on the stationary button below. Intensity ranges from 0 to 1 (default 0.76). Zero disables the effect.</p>
+      <p>The reflection fades at the center and stays off for touch, reduced motion, reduced transparency and forced colors. Keep the face axis-aligned and allow an inert, decorative last child. Put scrolling content inside the glass rather than on it.</p>
       <p>Keep the native button and focus ring stationary. Mark one direct, non-interactive child as the moving surface. Avoid CSS translate transitions. Lift and press default to 6 and 2 CSS pixels; both accept 0–10,000.</p>
       <Copy text={motion} label="Copy motion example" />
       <pre>{motion}</pre>
@@ -43,7 +50,7 @@
     <details>
       <summary>Optics & browser support</summary>
       <p>On eligible Chromium builds a displacement map bends backdrop pixels near the curved edge. Thickness controls the offset; the index of refraction sets the strength of bending. The content inside stays sharp.</p>
-      <p>Firefox and WebKit use live CSS blur and tint, not identical refraction. Zero thickness or an index of 1 disables refraction. A restrictive image policy can block the map. Avoid opaque layers and ancestor filters that isolate the backdrop.</p>
+      <p>Firefox and WebKit use a CSS fallback that requests blur and tint. Some browsers report blur support without painting it. Check a detailed backdrop on your target device. Zero thickness or an index of 1 disables refraction. A restrictive image policy can block the map. Avoid opaque layers and ancestor filters that isolate the backdrop.</p>
       <a href="#compare">Compare with CSS blur →</a>
     </details>
     <details>
@@ -64,6 +71,10 @@
   </aside>
 </div>
 <style>
+  .release {background:#edf4f1;padding:20px 24px;margin:22px 0;border-radius:16px}
+  .release p {margin:8px 0;color:#3b514d}
+  .release a {padding:4px 0;color:#135b50}
+  .guide {min-width:0}
   .layout { display:grid; grid-template-columns:minmax(0,1fr) 270px; align-items:start; gap:clamp(20px,5vw,84px); margin-top:36px; max-width:1140px }
   section div { display:flex; justify-content:space-between; align-items:center; gap:12px }
   h3 { font-size:17px; margin:0 }
