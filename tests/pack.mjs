@@ -24,7 +24,13 @@ for (const path of paths) {
     readFileSync(resolve('library', file)), 'stale or missing packed file: ' + file)
 }
 
-for (const [exports, maxBytes] of [['glass', 3000], ['motion', 1500], ['glass, motion, createMaterial', 5000]]) {
+for (const [exports, maxBytes] of [
+  ['glass', 3000],
+  ['motion', 1500],
+  ['glare', 1500],
+  ['glass, motion, createMaterial', 5000],
+  ['glass, motion, glare, createMaterial', 5000]
+]) {
   const out = await build({
     stdin: { contents: `export { ${exports} } from 'svelte-liquid-glass'`, resolveDir: consumer },
     bundle: true, format: 'esm', target: 'es2022', minify: true, write: false

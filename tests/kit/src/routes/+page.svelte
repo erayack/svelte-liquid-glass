@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { createMaterial, type GlassOptions, type MotionOptions } from 'svelte-liquid-glass'
+  import { createMaterial, glare, type GlareOptions, type GlassOptions, type MotionOptions } from 'svelte-liquid-glass'
   import { glass } from 'svelte-liquid-glass/glass'
   import { motion } from 'svelte-liquid-glass/motion'
 
   const options: GlassOptions = { material: 'clear', radius: 22 }
-  const spring: MotionOptions = { lift: 5, press: 2 }
+  const reflection = glare({ intensity: 0.7 } satisfies GlareOptions)
+  const spring = motion({ lift: 5, press: 2 } satisfies MotionOptions)
+  const material = glass(options)
   const panel = createMaterial(options)
   let hydrated = $state(false)
   let count = $state(0)
@@ -19,11 +21,11 @@
 <main data-ready={hydrated}>
   <div id="stripes"></div>
   {#if shown}
-    <button id="control" {@attach motion(spring)} onclick={() => count++}>
+    <button id="control" {@attach spring} {@attach reflection} onclick={() => count++}>
       <span id="surface" data-motion-surface {@attach panel({ radius })}>Continue {count}</span>
     </button>
     <div id="panel" class={{ wide }} style="border-top-left-radius:7px!important;background-color:navy"
-      {@attach enabled ? glass(options) : undefined}>Panel</div>
+      {@attach enabled ? material : undefined}>Panel</div>
   {/if}
   <div class="actions">
     <button onclick={() => radius = radius === 22 ? 12 : 22}>Radius</button>
